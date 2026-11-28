@@ -22,18 +22,24 @@ public class TestBankingDao implements BankingDAO{
     public Employee selectEmployeeById(int empId){return testEmployee;}
     public Employee selectEmployeeByUsername(String username){return testEmployee;}
     public Boolean insertIntoEmployees(Employee emp, String pwd){return true;}
-    public Boolean updateEmployeeByName(Employee emp){return true;}
+    public Boolean updateEmployeeName(int empId, String newName){return true;}
     public Boolean deleteEmployeeByName(int empId){return true;}
+    //Hash value of the password 'test'
     public String selectEmployeePwdById(int empId){return "$argon2id$v=19$m=15360,t=2,p=1$OR9c/vflJSjp7a/R6R7OmsaXvybeh7NixQ5A8/IEl8T1X3n3de8fdqwJK+xmdyUHkV7w1RERwbpjHgEqubnWGw$PuSZTHfpBie0ZDPTfDrjzYgWn/ebrn29ye6D6iBJu/U";}
+    public Boolean updateEmployeeUsername(int empId, String newUsername){return true;}
+    public Boolean updateEmployeePwd(int empId, String newPwd){return true;}
 
     //Customer methods
     public Customer selectCustomerById(int custId){return testCustomer;}
     public Customer selectCustomerByUsername(String username){return testCustomer;}
     public Boolean insertIntoCustomers(Customer cust, String pwd){return true;}
-    public Boolean updateCustomer(int custId, Customer cust){return true;}
+    public Boolean updateCustomerName(int custId, String newName){return true;}
     public Boolean deleteCustomerByName(int custId){return true;}
     public Boolean freezeCustomerByName(int custId){return true;}
+    //Hash value of the password 'test'
     public String selectCustomerPwdById(int custId){return "$argon2id$v=19$m=15360,t=2,p=1$OR9c/vflJSjp7a/R6R7OmsaXvybeh7NixQ5A8/IEl8T1X3n3de8fdqwJK+xmdyUHkV7w1RERwbpjHgEqubnWGw$PuSZTHfpBie0ZDPTfDrjzYgWn/ebrn29ye6D6iBJu/U";}
+    public Boolean updateCustomerUsername(int custId, String newUsername){return true;}
+    public Boolean updateCustomerPwd(int custId, String newPwd){return true;}
 
     //BankAccount methods
     public BankAccount selectBankAccountByAccNum(int accNum){return testBankAccount;}

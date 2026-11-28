@@ -8,18 +8,22 @@ public interface BankingDAO {
     public Employee selectEmployeeById(int empId);
     public Employee selectEmployeeByUsername(String username); //username should be unique
     public Boolean insertIntoEmployees(Employee emp, String pwd);
-    public Boolean updateEmployeeByName(Employee emp);
+    public Boolean updateEmployeeName(int empId, String name);
     public Boolean deleteEmployeeByName(int empId);
     public String selectEmployeePwdById(int empId);
+    public Boolean updateEmployeeUsername(int empId, String newUsername);
+    public Boolean updateEmployeePwd(int empId, String newPwd);
 
     //Customer methods
     public Customer selectCustomerById(int custId);
     public Customer selectCustomerByUsername(String username);
     public Boolean insertIntoCustomers(Customer cust, String pwd);
-    public Boolean updateCustomer(int custId, Customer cust);
+    public Boolean updateCustomerName(int custId, String name);
     public Boolean deleteCustomerByName(int custId);
     public Boolean freezeCustomerByName(int custId);
     public String selectCustomerPwdById(int custId);
+    public Boolean updateCustomerUsername(int custId, String newUsername);
+    public Boolean updateCustomerPwd(int custId, String newPwd);
 
     //BankAccount methods
     public BankAccount selectBankAccountByAccNum(int accNum);
