@@ -1,6 +1,6 @@
 package models;
 
-public class Employee {
+public class Employee implements UserAccountInterface{
     private int empId;
     private String empName;
     private String empUserName; //password hash should be stored in db
@@ -12,10 +12,10 @@ public class Employee {
     }
 
     //Getters and Setters
-    public void setEmpName(String empName){this.empName = empName;} 
-    public void setEmpUserName(String empUserName){this.empUserName = empUserName;}
-    public int getEmpId(){return empId;}
-    public String getEmpName(){return empName;}
-    public String getEmpUserName(){return empUserName;}
+    public void setName(String empName){this.empName = empName;} 
+    public void setUserName(String empUserName){this.empUserName = empUserName;}
+    public int getId(){return empId;}
+    public String getName(){return empName;}
+    public String getUserName(){return empUserName;}
 
 }

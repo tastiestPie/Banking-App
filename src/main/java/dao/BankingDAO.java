@@ -5,17 +5,21 @@ import java.time.LocalDate;
 
 public interface BankingDAO {
     //Employee methods
-    public Employee selectEmployeeByName(int empId);
+    public Employee selectEmployeeById(int empId);
+    public Employee selectEmployeeByUsername(String username); //username should be unique
     public Boolean insertIntoEmployees(Employee emp, String pwd);
     public Boolean updateEmployeeByName(Employee emp);
     public Boolean deleteEmployeeByName(int empId);
+    public String selectEmployeePwdById(int empId);
 
     //Customer methods
     public Customer selectCustomerById(int custId);
+    public Customer selectCustomerByUsername(String username);
     public Boolean insertIntoCustomers(Customer cust, String pwd);
     public Boolean updateCustomer(int custId, Customer cust);
     public Boolean deleteCustomerByName(int custId);
     public Boolean freezeCustomerByName(int custId);
+    public String selectCustomerPwdById(int custId);
 
     //BankAccount methods
     public BankAccount selectBankAccountByAccNum(int accNum);
