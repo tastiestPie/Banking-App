@@ -5,9 +5,9 @@ import models.*;
 import util.PasswordUtil;
 import dao.BankingDAO;
 import dao.TestBankingDao;
+
+import static service.CustomerMenu.*;
 public class BankingService {
-    private static int custId = 1;
-    private static int empId = 1;
     private static BankingDAO bDao = new TestBankingDao();
     private static boolean perm = false;
     public static void main(String[] args) {
@@ -19,11 +19,18 @@ public class BankingService {
                 3. Register new employee account
                 4. Quit
                 Press the one of the options above: """);
-            String userInput = input.nextLine();
+            String userInput = input.nextLine().trim();
             switch(userInput){
                 case "1" ->{
                     UserAccountInterface userAccount = login(input);
-                    System.out.println("Permissions: " + perm);
+                    if(userAccount != null){
+                        System.out.println("Login Successful!");
+                        if(!perm)
+                            customerMenu(input, (Customer)userAccount, bDao);
+                    }
+                    else{
+                        System.out.println("Login Fail");
+                    }
                 }
                 case "2" ->{
                     if(registerCustomer(input))
@@ -50,7 +57,7 @@ public class BankingService {
 
     public static UserAccountInterface login(Scanner input){
         System.out.print("Enter your username: ");
-        String username = input.nextLine();
+        String username = input.nextLine().trim();
         UserAccountInterface userAccount = null;
         if(bDao.selectCustomerByUsername(username) != null){
             userAccount = bDao.selectCustomerByUsername(username);
@@ -66,7 +73,7 @@ public class BankingService {
         }
         
         System.out.print("Enter your password: ");
-        String password = input.nextLine();
+        String password = input.nextLine().trim();
         if(!PasswordUtil.verifyPassword(password, bDao.selectCustomerPwdById(userAccount.getId()))
         && !PasswordUtil.verifyPassword(password, bDao.selectEmployeePwdById(userAccount.getId()))){
             System.out.println("Your password is incorrect");
@@ -75,26 +82,26 @@ public class BankingService {
         
         return userAccount;
     }
+
     public static boolean registerCustomer(Scanner input){
         System.out.print("Enter your First and Last name: ");
-        String custName =  input.nextLine();
+        String custName =  input.nextLine().trim();
         System.out.print("Create your username: ");
-        String username = input.nextLine();
+        String username = input.nextLine().trim();
         System.out.print("Create your password: ");
-        String hashedPwd = PasswordUtil.hashPassword(input.nextLine());
-        System.out.println(hashedPwd);
-        Customer newCust = new Customer(custId++, custName, username);
+        String hashedPwd = PasswordUtil.hashPassword(input.nextLine().trim());
+        Customer newCust = new Customer(custName, username);
         return bDao.insertIntoCustomers(newCust, hashedPwd);
     }
 
     public static boolean registerEmployee(Scanner input){
         System.out.print("Enter your First and Last name: ");
-        String empName =  input.nextLine();
+        String empName =  input.nextLine().trim();
         System.out.print("Create your username: ");
-        String username = input.nextLine();
+        String username = input.nextLine().trim();
         System.out.print("Create your password: ");
-        String hashedPwd = PasswordUtil.hashPassword(input.nextLine());
-        Employee newEmp = new Employee(empId++, empName, username);
+        String hashedPwd = PasswordUtil.hashPassword(input.nextLine().trim());
+        Employee newEmp = new Employee(empName, username);
         return bDao.insertIntoEmployees(newEmp, hashedPwd);
     }
 

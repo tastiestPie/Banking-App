@@ -1,7 +1,8 @@
 package models;
 
 public class BankAccount {
-    public static enum AccountType {CHECKING, SAVINGS};
+    public static enum AccountType {CHECKING, SAVING};
+    private static int idGenerator = 1;
     private int custId;
     private int accNum;
     private double balance;
@@ -9,6 +10,12 @@ public class BankAccount {
 
     public BankAccount(int accNum, int custId, double balance, AccountType type){
         this.accNum = accNum;
+        this.custId = custId;
+        this.balance = balance;
+        this.type = type;
+    }
+    public BankAccount(int custId, double balance, AccountType type){
+        this.accNum = idGenerator++;
         this.custId = custId;
         this.balance = balance;
         this.type = type;

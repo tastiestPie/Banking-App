@@ -1,6 +1,7 @@
 package models;
 
 public class Customer implements UserAccountInterface{
+    private static int idGenerator = 1;
     private int custId;
     private String name;
     private String userName; //password hash should be stored in db
@@ -8,6 +9,13 @@ public class Customer implements UserAccountInterface{
     
     public Customer(int custId, String name, String userName){
         this.custId = custId;
+        this.name = name;
+        this.userName = userName;
+        this.freeze = false;
+    }
+
+    public Customer(String name, String userName){
+        this.custId = idGenerator++;
         this.name = name;
         this.userName = userName;
         this.freeze = false;
