@@ -1,6 +1,7 @@
 package util;
 import com.password4j.Hash;
 import com.password4j.Password;
+import com.password4j.BadParametersException;
 
 public class PasswordUtil {
     // hashing and salting password
@@ -11,6 +12,12 @@ public class PasswordUtil {
 
     // verify password for login
     public static boolean verifyPassword(String plainPassword, String storedHash) {
-        return Password.check(plainPassword, storedHash).withArgon2();
+        try{
+            return Password.check(plainPassword, storedHash).withArgon2();
+        }
+        catch(com.password4j.BadParametersException e){
+            System.out.println("an error ooccured");
+            return false;
+        }
     }
 }
