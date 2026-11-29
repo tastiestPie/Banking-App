@@ -26,7 +26,7 @@ public class BankingService {
                     if(userAccount != null){
                         System.out.println("Login Successful!");
                         if(!perm)
-                            customerMenu(input, (Customer)userAccount, bDao);
+                            customerMenu(input, (Customer)userAccount);
                     }
                     else{
                         System.out.println("Login Fail");

@@ -56,8 +56,8 @@ public class TestBankingDao implements BankingDAO{
     public Transaction selectTransactionById(int transId){return testTransaction;}
     public Boolean insertIntoTransactions(Transaction trans){return true;}
     public List<Transaction> selectTransactionsByAccNum(int accNum){return List.of(testTransaction);}
-    public List<Transaction> selectTransactionsByType(Transaction.TransactionType type){return List.of(testTransaction);}
-    public List<Transaction> selectTransactionsByDateRange(LocalDate start, LocalDate end){return List.of(testTransaction);}
+    public List<Transaction> selectTransactionsByType(int accNum, Transaction.TransactionType type){return List.of(testTransaction);}
+    public List<Transaction> selectTransactionsByDateRange(int accNum, LocalDate start, LocalDate end){return List.of(testTransaction);}
 
     //AccountNote methods
     public AccountNote selectAccountNoteById(int transId){return testAccountNote;}

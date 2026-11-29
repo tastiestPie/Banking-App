@@ -28,23 +28,24 @@ public interface BankingDAO {
     //BankAccount methods
     public BankAccount selectBankAccountByAccNum(int accNum);
     public Boolean insertIntoBankAccounts(BankAccount acc);
-    public Boolean withdraw(int accNum, double amount);
-    public Boolean deposit(int accNum, double amount);
     public List<BankAccount> selectBankAccountsByCustId(int custId);
     public Boolean deleteBankAccountByAccNum(int accNum);
     public Boolean deleteBankAccountsByCustId(int custId);
-    public Boolean transferFunds(int fromAccNum, int toAccNum, double amount);
     public List<BankAccount> selectSuspiciousAccounts(); //based on account notes
+    //Must create new banking transaction for each of the following. Must also use TCL for database as well. 
+    public Boolean withdraw(int accNum, double amount);
+    public Boolean deposit(int accNum, double amount);
+    public Boolean transferFunds(int fromAccNum, int toAccNum, double amount);
 
     //Transaction methods
     public Transaction selectTransactionById(int transId);
-    public Boolean insertIntoTransactions(Transaction trans);
+    public Boolean insertIntoTransactions(Transaction trans); //must be used for any banking transaction
     public List<Transaction> selectTransactionsByAccNum(int accNum);
-    public List<Transaction> selectTransactionsByType(Transaction.TransactionType type);
-    public List<Transaction> selectTransactionsByDateRange(LocalDate start, LocalDate end);
+    public List<Transaction> selectTransactionsByType(int accNum, Transaction.TransactionType type);
+    public List<Transaction> selectTransactionsByDateRange(int accNum, LocalDate start, LocalDate end);
 
     //AccountNote methods
-    public AccountNote selectAccountNoteById(int transId);
+    public AccountNote selectAccountNoteById(int noteId);
     public Boolean insertIntoAccountNotes(AccountNote note);
     public List<AccountNote> selectAccountNotesByAccNum(int accNum); //order by newest first
     public List<AccountNote> selectAccountNotesByTags(String [] tags); // searching account notes by 1 or more tags

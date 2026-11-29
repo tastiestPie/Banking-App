@@ -27,4 +27,8 @@ public class BankAccount {
     public void setBalance(double balance){this.balance = balance;}
     public AccountType getType(){return type;}
     public int getCustId(){return custId;}
+
+    public boolean equals(BankAccount otherAcc){
+        return this.accNum == otherAcc.getAccountNumber();
+    }
 }
