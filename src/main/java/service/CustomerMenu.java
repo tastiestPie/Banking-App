@@ -213,9 +213,12 @@ public class CustomerMenu {
         if(acc != null){
             System.out.print("Enter the amount you wish to deposit: ");
             if(input.hasNextDouble()){
-                double amount = input.nextInt();
+                double amount = input.nextDouble();
                 input.nextLine();
-                return bDao.deposit(acc.getAccountNumber(), amount);
+                if(amount > 0)
+                    return bDao.deposit(acc.getAccountNumber(), amount);
+                else
+                    System.out.println("Your deposit amount can't be 0 or less!");
             }
             else
                 System.out.println("Invalid amount value");
@@ -236,10 +239,10 @@ public class CustomerMenu {
                 if(input.hasNextDouble()){
                     double amount = input.nextDouble();
                     input.nextLine();
-                    if(acc.getBalance() >= amount)
+                    if(acc.getBalance() >= amount && amount > 0)
                         return bDao.withdraw(acc.getAccountNumber(), amount);
                     else{
-                        System.out.println("Your withdrawal amount can't be greater than your account balance");
+                        System.out.println("Your withdrawal amount can't be greater than your account balance and can't be 0 or less!");
                     }
                 }
                 else
@@ -268,10 +271,10 @@ public class CustomerMenu {
                 if(input.hasNextDouble()){
                     double amount = input.nextDouble();
                     input.nextLine();
-                    if(acc1.getBalance() >= amount)
+                    if(acc1.getBalance() >= amount && amount > 0)
                         return bDao.transferFunds(acc1.getAccountNumber(), acc2.getAccountNumber(), amount);
                     else{
-                        System.out.println("Your transfer amount can't be greater than your source account balance");
+                        System.out.println("Your transfer amount can't be greater than your source account balance and can't be 0 or less");
                     }
                 }
                 else

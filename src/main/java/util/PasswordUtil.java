@@ -1,7 +1,6 @@
 package util;
 import com.password4j.Hash;
 import com.password4j.Password;
-import com.password4j.BadParametersException;
 
 public class PasswordUtil {
     // hashing and salting password
