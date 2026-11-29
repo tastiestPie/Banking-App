@@ -1,28 +1,7 @@
-CREATE TABLE customers (
-    custId SERIAL PRIMARY KEY,
-    custName VARCHAR(50) NOT NULL,
-    userName VARCHAR(50) NOT NULL,
-    freeze BOOLEAN NOT NULL DEFAULT FALSE
-);
+-- run the following in the terminal to execute the setup script (from the project root):
+-- psql -U postgres -d [insert-db-name-here] -f database/postgresql/setup.sql
 
-CREATE TABLE employees (
-    empId SERIAL PRIMARY KEY,
-    empName VARCHAR(50) NOT NULL,
-    empUserName VARCHAR(50) NOT NULL
-);
+-- don't forget to add postgres to your PATH variables if you haven't already
 
-CREATE TABLE bankAccounts (
-      accNum SERIAL PRIMARY KEY,
-      custId INTEGER REFERENCES customers(custId),
-      balance NUMERIC(12, 2) NOT NULL,
-      acctType VARCHAR(20)
-);
-
-CREATE TABLE transactions (
-    transId SERIAL PRIMARY KEY,
-    accNum INTEGER REFERENCES bankAccounts(accNum),
-    transType VARCHAR(50) NOT NULL,
-    date DATE NOT NULL,
-    amount NUMERIC(12, 2) NOT NULL,
-    resBalance NUMERIC(12, 2) NOT NULL
-);
+\ir create_tables.sql
+\ir insert_data.sql
