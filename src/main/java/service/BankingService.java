@@ -1,12 +1,14 @@
 package service;
-import java.util.*;
+import static service.CustomerMenu.customerMenu;
 
-import models.*;
-import util.PasswordUtil;
+import java.util.Scanner;
+
 import dao.BankingDAO;
 import dao.TestBankingDao;
-
-import static service.CustomerMenu.*;
+import models.Customer;
+import models.Employee;
+import models.UserAccountInterface;
+import util.PasswordUtil;
 public class BankingService {
     private static BankingDAO bDao = new TestBankingDao();
     private static boolean perm = false;
@@ -59,15 +61,15 @@ public class BankingService {
         System.out.print("Enter your username: ");
         String username = input.nextLine().trim();
         UserAccountInterface userAccount = null;
-        if(bDao.selectCustomerByUsername(username) != null){
+        if(bDao.selectCustomerByUsername(username) != null){ //logging in for as customer
             userAccount = bDao.selectCustomerByUsername(username);
             perm = false;
         }
-        else if(bDao.selectEmployeeByUsername(username) != null){
-            perm = true;
+        else if(bDao.selectEmployeeByUsername(username) != null){ //logging in as employee
             userAccount = bDao.selectEmployeeByUsername(username);
+            perm = true;
         }
-        else{
+        else{ //failing to log in
             System.out.println("Can not find an account this the following username: " + username);
             return null;
         }
@@ -76,7 +78,7 @@ public class BankingService {
         String password = input.nextLine().trim();
         if(!PasswordUtil.verifyPassword(password, bDao.selectCustomerPwdById(userAccount.getId()))
         && !PasswordUtil.verifyPassword(password, bDao.selectEmployeePwdById(userAccount.getId()))){
-            System.out.println("Your password is incorrect");
+            System.out.println("Your password is incorrect"); //incorrect password
             return null;
         }
         

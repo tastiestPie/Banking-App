@@ -93,6 +93,7 @@ public class CustomerMenu {
         }
     }
 
+    //Case 1
     public static boolean updateProfile(Scanner input, Customer custAcc){
         System.out.print("""
             1. Name
@@ -121,6 +122,7 @@ public class CustomerMenu {
         }
     }
 
+    //Case 2
     public static boolean createBankAccount(Scanner input, Customer custAcc){
         double balance = 0;
         System.out.print("Enter your initial balance: ");
@@ -153,6 +155,7 @@ public class CustomerMenu {
         return true;
     }
 
+    //HELPER for case 4-7: check if the account the customer selects belongs to the customer's accounts
     public static BankAccount isCustAccount(List<BankAccount> accounts, Scanner input, boolean balanceOp){
         if(input.hasNextInt()){
             int accNum = input.nextInt();
@@ -173,6 +176,7 @@ public class CustomerMenu {
         return null;
     }
 
+    ////HELPER for case 4-7: checks if the customer has any accounts and if they do, display it
     public static List<BankAccount> hasAccounts(Customer custAcc){
         List<BankAccount> accounts = bDao.selectBankAccountsByCustId(custAcc.getId());
         if(accounts == null || accounts.size() == 0){
@@ -186,6 +190,7 @@ public class CustomerMenu {
         return accounts;
     }
 
+    //Case 4
     public static boolean deleteBankAccount(Scanner input, Customer custAcc){
         List<BankAccount> accounts = hasAccounts(custAcc);
         if(accounts == null)
@@ -198,6 +203,7 @@ public class CustomerMenu {
             return false;
     }
 
+    //Case 5
     public static boolean depositBankAccount(Scanner input, Customer custAcc){
         List<BankAccount> accounts = hasAccounts(custAcc);
         if(accounts == null)
@@ -217,6 +223,7 @@ public class CustomerMenu {
         return false;
     }
 
+    //Case 6
     public static boolean withdrawBankAccount(Scanner input, Customer custAcc){
         List<BankAccount> accounts = hasAccounts(custAcc);
         if(accounts == null)
@@ -240,6 +247,7 @@ public class CustomerMenu {
         return false;
     }
 
+    //Case 7
     public static boolean transferBankAccounts(Scanner input, Customer custAcc){
         List<BankAccount> accounts = hasAccounts(custAcc);
         if(accounts == null || accounts.size() < 2){
@@ -267,6 +275,7 @@ public class CustomerMenu {
         return false;
     }
 
+    //Helper for case 8: Displays transaction history
     public static boolean viewTransactions(List<Transaction> transactions){
         if(transactions != null && transactions.size() != 0){
             System.out.println("==================TRANSACTION HISTORY====================");
@@ -281,12 +290,14 @@ public class CustomerMenu {
         }
     }
 
+    //Case 8
     public static boolean viewTransactionHistory(Scanner input, Customer custAcc){
         List<BankAccount> accounts = hasAccounts(custAcc);
         if(accounts == null || accounts.size() == 0){
-            System.out.println("You have an account to view transaction history");
+            System.out.println("You don't have an account to view transaction history");
             return false;
         }
+
         System.out.print("Type the account number you wish to view: ");
         BankAccount acc = isCustAccount(accounts, input, false); 
         if(acc != null){
@@ -297,8 +308,9 @@ public class CustomerMenu {
                     Choose a filter option: """);
 
             String userInput = input.nextLine().trim();
+
             switch(userInput){
-                case "1" ->{
+                case "1" ->{ //filter by date
                     System.out.print("Enter your start date in YYYY-MM-DD format: ");
                     String startDateStr = input.nextLine().trim();
                     System.out.print("Enter your end date in YYYY-MM-DD format: ");
@@ -306,6 +318,7 @@ public class CustomerMenu {
                     LocalDate startDate = null;
                     LocalDate endDate = null;
 
+                    //parse will succeed if the str format is correct
                     try {
                         startDate = LocalDate.parse(startDateStr);
                         endDate = LocalDate.parse(endDateStr);
@@ -319,11 +332,8 @@ public class CustomerMenu {
                         System.out.println("Your transaction history filtered by " + startDateStr + " and " + endDateStr + " is above!");
                         return true;
                     }
-                    else{
-                        System.out.println("We were unable to display your transaction history");
-                    }
                 }
-                case "2" ->{
+                case "2" ->{ //filter by type
                     System.out.print("""
                         1. WITHDRAWAL
                         2. DESPOSIT
@@ -331,6 +341,7 @@ public class CustomerMenu {
                         Choose transaction type: """);
                     String typeOption = input.nextLine().trim();
                     List<Transaction> transactions = null;
+                    //map util to print out transaction type detail
                     Map<String, String> typeMap = Map.of("1", "withdrawal", "2", "deposit", "3", "transfer");
                     
                     if(typeOption.equals("1"))
@@ -348,17 +359,12 @@ public class CustomerMenu {
                         System.out.println("Your transaction history filtered by " + typeMap.get(typeOption) + " is above!");
                         return true;
                     }
-                    else
-                        System.out.println("We were unable to display your transaction history");
                 }
-                case "3" ->{
+                case "3" ->{//view all transactions
                     List<Transaction> transactions = bDao.selectTransactionsByAccNum(acc.getAccountNumber());
                     if(viewTransactions(transactions)){
                         System.out.println("Your full transaction history is above!");
                         return true;
-                    }
-                    else{
-                        System.out.println("We were unable to display your transaction history");
                     }
                 }
             }
