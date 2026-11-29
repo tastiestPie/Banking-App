@@ -231,18 +231,22 @@ public class CustomerMenu {
         System.out.print("Type the account number you wish to withdraw from: ");
         BankAccount acc = isCustAccount(accounts, input, false); 
         if(acc != null){
-            System.out.print("Enter the amount you wish to withdraw: ");
-            if(input.hasNextDouble()){
-                double amount = input.nextDouble();
-                input.nextLine();
-                if(acc.getBalance() >= amount)
-                    return bDao.withdraw(acc.getAccountNumber(), amount);
-                else{
-                    System.out.println("Your withdrawal amount can't be greater than your account balance");
+            if(!acc.isFrozen()){
+                System.out.print("Enter the amount you wish to withdraw: ");
+                if(input.hasNextDouble()){
+                    double amount = input.nextDouble();
+                    input.nextLine();
+                    if(acc.getBalance() >= amount)
+                        return bDao.withdraw(acc.getAccountNumber(), amount);
+                    else{
+                        System.out.println("Your withdrawal amount can't be greater than your account balance");
+                    }
                 }
+                else
+                    System.out.println("Invalid amount value");
             }
             else
-                System.out.println("Invalid amount value");
+                System.out.println("Your account is frozen! You can't withdraw from your account while it is frozen.");
         }
         return false;
     }
@@ -259,18 +263,22 @@ public class CustomerMenu {
         System.out.print("Type your destination account number: ");
         BankAccount acc2 = isCustAccount(accounts, input, false);
         if(acc1 != null && acc2 != null){
-            System.out.print("Enter the amount you wish to transfer: ");
-            if(input.hasNextDouble()){
-                double amount = input.nextDouble();
-                input.nextLine();
-                if(acc1.getBalance() >= amount)
-                    return bDao.transferFunds(acc1.getAccountNumber(), acc2.getAccountNumber(), amount);
-                else{
-                    System.out.println("Your transfer amount can't be greater than your source account balance");
+            if(!acc1.isFrozen()){
+                System.out.print("Enter the amount you wish to transfer: ");
+                if(input.hasNextDouble()){
+                    double amount = input.nextDouble();
+                    input.nextLine();
+                    if(acc1.getBalance() >= amount)
+                        return bDao.transferFunds(acc1.getAccountNumber(), acc2.getAccountNumber(), amount);
+                    else{
+                        System.out.println("Your transfer amount can't be greater than your source account balance");
+                    }
                 }
+                else
+                    System.out.println("Invalid amount value");
             }
             else
-                System.out.println("Invalid amount value");
+                System.out.println("Your source account is frozen! You can't transfer from your account while it is frozen.");
         }
         return false;
     }
