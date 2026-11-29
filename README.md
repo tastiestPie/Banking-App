@@ -1,21 +1,54 @@
 # Banking-App
+## The Application's Purpose
+The purpose of this application is to replicate core features of a banking
+application.
 
-Create a README.md that explains:
+## Features
+### For Customers
+- Register
+- Manage bank account(s)
+- Deposit and Withdraw Money
+- Transfer money between accounts
+- Review Transactions
 
-    The application purpose
-    Features (customer and employee)
-    Technologies used
-    Project architecture
-    PostgreSQL database design (with schema or ER diagram)
-    MongoDB database design (collections, sample documents, indexes)
-    Why each type of data is stored in the database it is
-    How cross-database references and consistency are handled
-    Configuration process
-    How employee accounts are created or seeded
-    Setup and run instructions (including starting both databases)
-    Test instructions
-    DAO implementation
-    Known limitations
-    Optional enhancements completed
+### For Employees
+- Log In
+- Assist Customers with Account Operations
+- Record Notes and Activity Logs on Customer Accounts
 
-Do not commit passwords, credentials, or private database connection values to the repository.
+## Technologies Used
+- Java
+- Maven
+- PostgreSQL
+- JDBC
+- MongoDB
+- MongoDB Java Driver
+- Git and Github
+- JUnit
+
+## Project Architecture
+
+## PostgreSQL Database Design
+![img.png](Documentation/psql_schema.png)
+
+## MongoDB Database Design
+
+## Database Data Types
+(And reasoning)
+
+## Handling of Cross-DB References and Handling
+
+## Configuration Process
+
+## How Employee Accounts are Created or Seeded
+
+## Setup and Run Instructions
+Including starting both databases
+
+## Test instructions
+
+## DOA Implementation
+
+## Known Limitations
+
+## Optional Enhancements Completed
