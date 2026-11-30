@@ -1,7 +1,13 @@
 package dao;
-import java.util.*;
-import models.*;
 import java.time.LocalDate;
+import java.util.List;
+
+import models.AccountNote;
+import models.ActivityLog;
+import models.BankAccount;
+import models.Customer;
+import models.Employee;
+import models.Transaction;
 
 public interface BankingDAO {
     //Employee methods
@@ -49,9 +55,10 @@ public interface BankingDAO {
     public AccountNote selectAccountNoteById(int noteId);
     public Boolean insertIntoAccountNotes(AccountNote note);
     public List<AccountNote> selectAccountNotesByAccNum(int accNum); //order by newest first
+    public List<AccountNote> selectAllAccountNotesByTags(String [] tags);
     public List<AccountNote> selectAccountNotesByTags(int accNum, String [] tags); // searching account notes by 1 or more tags
-    public List<AccountNote> selectAccountNotesByAuthor(int author);
-    public List<AccountNote> selectAccountNotesByDateRange(LocalDate start, LocalDate end); 
+    public List<AccountNote> selectAccountNotesByAuthor(int accNum, int author);
+    public List<AccountNote> selectAccountNotesByDateRange(int accNum, LocalDate start, LocalDate end); 
 
     //Activity Log methods
     public ActivityLog selectActivityLogById(int logId);
