@@ -8,6 +8,7 @@ import models.BankAccount;
 import models.Customer;
 import models.Employee;
 import models.Transaction;
+import models.ActivityLog.ActionType;
 
 public interface BankingDAO {
     //Employee methods
@@ -64,8 +65,8 @@ public interface BankingDAO {
     public ActivityLog selectActivityLogById(int logId);
     public Boolean insertIntoActivityLogs(ActivityLog log);
     public List<ActivityLog> SelectActivityLogByAccNum(int accNum);
-    public List<ActivityLog> selectActivityLogsByEmpId(int empId);
-    public List<ActivityLog> selectActivityLogsByAction(String action);
-    public List<ActivityLog> selectActivityLogsByDateRange(LocalDate start, LocalDate end);
+    public List<ActivityLog> selectActivityLogsByEmpId(int accNum, int empId);
+    public List<ActivityLog> selectActivityLogsByAction(int accNum, ActionType action);
+    public List<ActivityLog> selectActivityLogsByDateRange(int accNum, LocalDate start, LocalDate end);
 
 } 
