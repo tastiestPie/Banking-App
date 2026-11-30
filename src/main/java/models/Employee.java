@@ -1,7 +1,6 @@
 package models;
 
 public class Employee implements UserAccountInterface{
-    private static int idGenerator = 1;
     private int empId;
     private String empName;
     private String empUserName; //password hash should be stored in db
@@ -11,8 +10,9 @@ public class Employee implements UserAccountInterface{
         this.empName = empName;
         this.empUserName = empUserName;
     }
+    //used for inserting into db
     public Employee(String empName, String empUserName){
-        this.empId = idGenerator++;
+        this.empId = -1; //custId will be auto incremented in db
         this.empName = empName;
         this.empUserName = empUserName;
     }
