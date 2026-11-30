@@ -2,7 +2,6 @@ package models;
 
 public class BankAccount {
     public static enum AccountType {CHECKING, SAVING};
-    private static int idGenerator = 1;
     private int custId;
     private int accNum;
     private double balance;
@@ -16,8 +15,9 @@ public class BankAccount {
         this.type = type;
         this.frozen = false;
     }
+    //used for inserting into db
     public BankAccount(int custId, double balance, AccountType type){
-        this.accNum = idGenerator++;
+        this.accNum = -1; //custId will be auto incremented in db
         this.custId = custId;
         this.balance = balance;
         this.type = type;

@@ -3,7 +3,6 @@ import java.time.LocalDate;
 
 public class Transaction {
     public static enum TransactionType {WITHDRAWAL, DEPOSIT, TRANSFER};
-    private static int idGenerator = 1;
     private int transId;
     private int accNum;
     private TransactionType type;
@@ -19,8 +18,9 @@ public class Transaction {
         this.amount = amount;
         this.resBalance = resBalance;
     }
+    //used for inserting into db
     public Transaction(int accNum, TransactionType type, LocalDate date, double amount, double resBalance){
-        this.transId = idGenerator++;
+        this.transId = -1; //custId will be auto incremented in db
         this.accNum = accNum;
         this.type = type;
         this.date = date;

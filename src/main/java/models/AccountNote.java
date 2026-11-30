@@ -16,6 +16,7 @@ public class AccountNote {
     private LocalDate date;
     private int author;
 
+    //-1 noteId for inserting new notes
     public AccountNote(int noteId, int accNum, String note, String [] tags, LocalDate date, int author, int transId){
         this.noteId = noteId;
         this.accNum = accNum;

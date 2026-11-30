@@ -17,6 +17,7 @@ public interface BankingDAO {
     //Customer methods
     public Customer selectCustomerById(int custId);
     public Customer selectCustomerByUsername(String username);
+    public List<Customer> selectCustomerByName(String name);
     public Boolean insertIntoCustomers(Customer cust, String pwd);
     public Boolean updateCustomerName(int custId, String name);
     public Boolean deleteCustomerByName(int custId);
@@ -31,7 +32,7 @@ public interface BankingDAO {
     public List<BankAccount> selectBankAccountsByCustId(int custId);
     public Boolean deleteBankAccountByAccNum(int accNum);
     public Boolean deleteBankAccountsByCustId(int custId);
-    public List<BankAccount> selectSuspiciousAccounts(); //based on account notes
+    public List<BankAccount> selectSuspiciousAccounts(); //based on suspicious account notes with no resolved note(story point 37)
     //Must create new banking transaction for each of the following. Must also use TCL for database as well. 
     public Boolean withdraw(int accNum, double amount);
     public Boolean deposit(int accNum, double amount);
@@ -48,13 +49,14 @@ public interface BankingDAO {
     public AccountNote selectAccountNoteById(int noteId);
     public Boolean insertIntoAccountNotes(AccountNote note);
     public List<AccountNote> selectAccountNotesByAccNum(int accNum); //order by newest first
-    public List<AccountNote> selectAccountNotesByTags(String [] tags); // searching account notes by 1 or more tags
+    public List<AccountNote> selectAccountNotesByTags(int accNum, String [] tags); // searching account notes by 1 or more tags
     public List<AccountNote> selectAccountNotesByAuthor(int author);
     public List<AccountNote> selectAccountNotesByDateRange(LocalDate start, LocalDate end); 
 
     //Activity Log methods
     public ActivityLog selectActivityLogById(int logId);
     public Boolean insertIntoActivityLogs(ActivityLog log);
+    public List<ActivityLog> SelectActivityLogByAccNum(int accNum);
     public List<ActivityLog> selectActivityLogsByEmpId(int empId);
     public List<ActivityLog> selectActivityLogsByAction(String action);
     public List<ActivityLog> selectActivityLogsByDateRange(LocalDate start, LocalDate end);
