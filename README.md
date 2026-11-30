@@ -5,7 +5,7 @@ application.
 
 ## Features
 ### For Customers
-- Register
+- Register an account
 - Manage bank account(s)
 - Deposit and Withdraw Money
 - Transfer money between accounts
@@ -27,14 +27,25 @@ application.
 - JUnit
 
 ## Project Architecture
+### Presentation Layer
+
+### Service Layer
+
+### Data Access Layer
+
+### Model Layer
+
+### Configuration Layer
 
 ## PostgreSQL Database Design
-![img.png](Documentation/psql_schema.png)
+![img.png](Documentation/postgresql_schema.png)
 
 ## MongoDB Database Design
 
 ## Database Data Types
-(And reasoning)
+### PostgreSQL Database
+
+### MonogDB Database
 
 ## Handling of Cross-DB References and Handling
 
@@ -43,7 +54,9 @@ application.
 ## How Employee Accounts are Created or Seeded
 
 ## Setup and Run Instructions
-Including starting both databases
+### 1.) PostgreSQL Database Setup
+
+### 2.) MongoDB Database Setup
 
 ## Test instructions
 
