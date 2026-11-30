@@ -44,6 +44,8 @@ public interface BankingDAO {
     public Boolean withdraw(int accNum, double amount);
     public Boolean deposit(int accNum, double amount);
     public Boolean transferFunds(int fromAccNum, int toAccNum, double amount);
+    public Boolean freezeAcc(int accNum);
+    public Boolean unfreezeAcc(int accNum);
 
     //Transaction methods
     public Transaction selectTransactionById(int transId);

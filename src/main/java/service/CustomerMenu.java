@@ -34,7 +34,7 @@ public class CustomerMenu {
             String userInput = input.nextLine().trim();
             switch(userInput){
                 case "1" ->{
-                    if(updateProfile(input, custAcc))
+                    if(EmployeeMenu.updateProfile(input, custAcc))
                         System.out.println("Your profile was successfully updated");
                     else
                         System.out.println("We were unable to update your profile");
@@ -76,36 +76,6 @@ public class CustomerMenu {
                     System.out.println("Logging out");
                     break menuLoop;
                 }
-            }
-        }
-    }
-
-    //Case 1
-    public static boolean updateProfile(Scanner input, Customer custAcc){
-        System.out.print("""
-
-            1. Name
-            2. Username
-            3. Password
-            Choose to update one of the options above: """);
-        String userInput = input.nextLine().trim();
-        switch(userInput){
-            case "1" ->{
-                System.out.print("Enter your new name: ");
-                return bDao.updateCustomerName(custAcc.getId(), input.nextLine());
-            }
-            case "2" ->{
-                System.out.print("Enter your new username: ");
-                return bDao.updateCustomerUsername(custAcc.getId(), input.nextLine());
-            }
-            case "3" ->{
-                System.out.print("Enter your new password: ");
-                String hashedPwd = PasswordUtil.hashPassword(input.nextLine());
-                return bDao.updateEmployeePwd(custAcc.getId(), hashedPwd);
-            }
-            default ->{
-                System.out.println("Invalid option");
-                return false;
             }
         }
     }

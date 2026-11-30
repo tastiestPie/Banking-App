@@ -64,11 +64,11 @@ public class BankingService {
         System.out.print("Enter your username: ");
         String username = input.nextLine().trim();
         UserAccountInterface userAccount = null;
-        // if(bDao.selectCustomerByUsername(username) != null){ //logging in for as customer
-        //     userAccount = bDao.selectCustomerByUsername(username);
-        //     perm = false;
-        // }
-        if(bDao.selectEmployeeByUsername(username) != null){ //logging in as employee
+        if(bDao.selectCustomerByUsername(username) != null){ //logging in for as customer
+            userAccount = bDao.selectCustomerByUsername(username);
+            perm = false;
+        }
+        else if(bDao.selectEmployeeByUsername(username) != null){ //logging in as employee
             userAccount = bDao.selectEmployeeByUsername(username);
             perm = true;
         }
