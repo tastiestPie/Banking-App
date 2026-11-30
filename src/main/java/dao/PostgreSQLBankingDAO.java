@@ -12,9 +12,9 @@ public class PostgreSQLBankingDAO implements BankingDAO{
     @Override
     public Employee selectEmployeeById(int empId){
 
-        try (Connection conn = PostgreSQLConnection.getConnection()) {
-            String sql = "SELECT * FROM employees WHERE empId = ? ";
-            PreparedStatement pstmt = conn.prepareStatement(sql);
+        String sql = "SELECT * FROM employees WHERE empId = ? ";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, empId);
 
             ResultSet result = pstmt.executeQuery();
@@ -35,35 +35,68 @@ public class PostgreSQLBankingDAO implements BankingDAO{
     }
 
     @Override
-    public Employee selectEmployeeByUsername(String username) {try (Connection conn = PostgreSQLConnection.getConnection()) {
-        String sql = "SELECT * FROM employees WHERE empId = ? ";
-        PreparedStatement pstmt = conn.prepareStatement(sql);
-        pstmt.setString(1, username);
+    public Employee selectEmployeeByUsername(String username) {
 
-        ResultSet result = pstmt.executeQuery();
+        String sql = "SELECT * FROM employees WHERE empUsername = ? ";
 
-        if(result.next()){
-            Integer id = result.getInt("empId");
-            String name = result.getString("empname");
-            String emp_username = result.getString("empUsername");
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, username);
 
-            Employee employee = new Employee(id, name, emp_username);
-            return employee;
+            ResultSet result = pstmt.executeQuery();
+
+            if(result.next()){
+                Integer id = result.getInt("empId");
+                String name = result.getString("empname");
+                String emp_username = result.getString("empUsername");
+
+                Employee employee = new Employee(id, name, emp_username);
+                return employee;
+            }
+        } catch (SQLException e) {
+            System.out.println("Connection Failed: " + e.getMessage());
         }
-    } catch (SQLException e) {
-        System.out.println("Connection Failed: " + e.getMessage());
-    }
         return null;
     }
 
     @Override
     public Boolean insertIntoEmployees(Employee emp, String pwd) {
-        return null;
+
+        String sql = "INSERT INTO employees (empName, empUsername, empPassword) VALUES (?, ?, ?)";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, emp.getName());
+            pstmt.setString(2, emp.getUserName());
+            pstmt.setString(3, pwd);
+
+            try {
+                int rowsUpdated = pstmt.executeUpdate();
+                return rowsUpdated > 0;
+            } catch (SQLException e) {
+                System.out.println("Insert Failed: " + e.getMessage());
+                return false;
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Connection Failed: " + e.getMessage());
+            return false;
+        }
     }
 
     @Override
-    public Boolean updateEmployeeName(int empId, String name) {
-        return null;
+    public Boolean updateEmployeeName(int id, String name) {
+
+        String sql = "UPDATE employees SET empname = ? WHERE empid = ?";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, name);
+            pstmt.setInt(2, id);
+            int rowsUpdated = pstmt.executeUpdate();
+
+            return rowsUpdated > 0;
+        } catch (SQLException e) {
+            System.out.println("Connection Failed: " + e.getMessage());
+            return false;
+        }
     }
 
     @Override
