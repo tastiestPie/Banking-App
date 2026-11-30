@@ -54,6 +54,8 @@ public class TestBankingDao implements BankingDAO{
     public Boolean deleteBankAccountsByCustId(int custId){return true;}
     public Boolean transferFunds(int fromAccNum, int toAccNum, double amount){return true;}
     public List<BankAccount> selectSuspiciousAccounts(){return List.of(testBankAccount);} //based on account notes
+    public Boolean freezeAcc(int accNum){return true;}
+    public Boolean unfreezeAcc(int accNum){return true;}
 
     //Transaction methods
     public Transaction selectTransactionById(int transId){return testTransaction;}
