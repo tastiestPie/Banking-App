@@ -2,20 +2,22 @@ CREATE TABLE customers (
     custId SERIAL PRIMARY KEY,
     custName VARCHAR(50) NOT NULL,
     userName VARCHAR(50) NOT NULL,
-    acctFreeze BOOLEAN NOT NULL DEFAULT FALSE
+    custPassword VARCHAR(200) NOT NULL
 );
 
 CREATE TABLE employees (
     empId SERIAL PRIMARY KEY,
     empName VARCHAR(50) NOT NULL,
-    empUserName VARCHAR(50) NOT NULL
+    empUserName VARCHAR(50) NOT NULL,
+    empPassword VARCHAR(200) NOT NULL
 );
 
 CREATE TABLE bankAccounts (
       accNum SERIAL PRIMARY KEY,
       custId INTEGER REFERENCES customers(custId),
       balance NUMERIC(12, 2) NOT NULL,
-      acctType VARCHAR(20)
+      acctType VARCHAR(20),
+      acctFreeze BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE TABLE transactions (

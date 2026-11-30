@@ -1,11 +1,11 @@
-INSERT INTO employees (empName, empUserName)
+INSERT INTO employees (empName, empUserName, empPassword)
 VALUES
-    ('Jensen Huang', 'JHuang'),
-    ('Alice Huang', 'AHuang');
+    ('Jensen Huang', 'JHuang', '5f4dcc3b5aa765d61d8327deb882cf99'),
+    ('Alice Huang', 'AHuang', '5f4dcc3b5aa765d61d8327deb882cf99');
 
 WITH new_customer AS (
-    INSERT INTO customers (custName, userName)
-        VALUES ('John Doe', 'JDoe2026')
+    INSERT INTO customers (custName, userName, custPassword)
+        VALUES ('John Doe', 'JDoe2026', '5f4dcc3b5aa765d61d8327deb882cf99')
         RETURNING custId),
 
     new_account AS (
@@ -15,7 +15,7 @@ WITH new_customer AS (
     RETURNING accNum),
 
     new_transaction AS (
-    INSERT INTO transactions (acctNum, transType, date, amount, resBalance)
+    INSERT INTO transactions (accNum, transType, date, amount, resBalance)
     SELECT accNum, 'Deposit', CURRENT_DATE, 500.00, 500.00
     FROM new_account
            RETURNING transId
