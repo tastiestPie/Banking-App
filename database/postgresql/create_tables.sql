@@ -1,14 +1,14 @@
 CREATE TABLE customers (
     custId SERIAL PRIMARY KEY,
     custName VARCHAR(50) NOT NULL,
-    userName VARCHAR(50) NOT NULL,
+    userName VARCHAR(50) UNIQUE NOT NULL,
     custPassword VARCHAR(200) NOT NULL
 );
 
 CREATE TABLE employees (
     empId SERIAL PRIMARY KEY,
     empName VARCHAR(50) NOT NULL,
-    empUserName VARCHAR(50) NOT NULL,
+    empUserName VARCHAR(50) UNIQUE NOT NULL,
     empPassword VARCHAR(200) NOT NULL
 );
 
@@ -17,7 +17,7 @@ CREATE TABLE bankAccounts (
       custId INTEGER REFERENCES customers(custId),
       balance NUMERIC(12, 2) NOT NULL,
       acctType VARCHAR(20),
-      acctFreeze BOOLEAN NOT NULL DEFAULT FALSE
+      acctFreeze BOOLEAN NOT NULL DEFAULT 'ACTIVE'
 );
 
 CREATE TABLE transactions (
