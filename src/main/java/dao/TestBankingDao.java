@@ -32,6 +32,8 @@ public class TestBankingDao implements BankingDAO{
     //Customer methods
     public Customer selectCustomerById(int custId){return testCustomer;}
     public Customer selectCustomerByUsername(String username){return testCustomer;}
+    public List<Customer> selectCustomerByName(String name) {return List.of();}
+
     public Boolean insertIntoCustomers(Customer cust, String pwd){return true;}
     public Boolean updateCustomerName(int custId, String newName){return true;}
     public Boolean deleteCustomerByName(int custId){return true;}
@@ -63,6 +65,8 @@ public class TestBankingDao implements BankingDAO{
     public AccountNote selectAccountNoteById(int transId){return testAccountNote;}
     public Boolean insertIntoAccountNotes(AccountNote note){return true;}
     public List<AccountNote> selectAccountNotesByAccNum(int accNum){return List.of(testAccountNote);} //order by newest first
+    public List<AccountNote> selectAccountNotesByTags(int accNum, String[] tags) {return List.of();}
+
     public List<AccountNote> selectAccountNotesByTags(String [] tags){return List.of(testAccountNote);} // searching account notes by 1 or more tags
     public List<AccountNote> selectAccountNotesByAuthor(int author){return List.of(testAccountNote);}
     public List<AccountNote> selectAccountNotesByDateRange(LocalDate start, LocalDate end){return List.of(testAccountNote);} 
@@ -70,6 +74,8 @@ public class TestBankingDao implements BankingDAO{
     //Activity Log methods
     public ActivityLog selectActivityLogById(int logId){return testActivityLog;}
     public Boolean insertIntoActivityLogs(ActivityLog log){return true;}
+    public List<ActivityLog> SelectActivityLogByAccNum(int accNum) {return List.of();}
+
     public List<ActivityLog> selectActivityLogsByEmpId(int empId){return List.of(testActivityLog);}
     public List<ActivityLog> selectActivityLogsByAction(String action){return List.of(testActivityLog);}
     public List<ActivityLog> selectActivityLogsByDateRange(LocalDate start, LocalDate end){return List.of(testActivityLog);}

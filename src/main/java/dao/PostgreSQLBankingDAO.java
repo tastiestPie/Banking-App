@@ -1,0 +1,269 @@
+package dao;
+
+import config.PostgreSQLConnection;
+import models.*;
+import java.sql.*;
+import java.time.LocalDate;
+import java.util.List;
+
+
+public class PostgreSQLBankingDAO implements BankingDAO{
+
+    @Override
+    public Employee selectEmployeeById(int empId){
+
+        try (Connection conn = PostgreSQLConnection.getConnection()) {
+            String sql = "SELECT * FROM employees WHERE empId = ? ";
+            PreparedStatement pstmt = conn.prepareStatement(sql);
+            pstmt.setInt(1, empId);
+
+            ResultSet result = pstmt.executeQuery();
+
+            if(result.next()){
+                Integer id = result.getInt("empId");
+                String name = result.getString("empname");
+                String username = result.getString("empUsername");
+
+                Employee employee = new Employee(id, name, username);
+                return employee;
+            }
+        } catch (SQLException e) {
+            System.out.println("Connection Failed: " + e.getMessage());
+        }
+
+        return null;
+    }
+
+    @Override
+    public Employee selectEmployeeByUsername(String username) {try (Connection conn = PostgreSQLConnection.getConnection()) {
+        String sql = "SELECT * FROM employees WHERE empId = ? ";
+        PreparedStatement pstmt = conn.prepareStatement(sql);
+        pstmt.setString(1, username);
+
+        ResultSet result = pstmt.executeQuery();
+
+        if(result.next()){
+            Integer id = result.getInt("empId");
+            String name = result.getString("empname");
+            String emp_username = result.getString("empUsername");
+
+            Employee employee = new Employee(id, name, emp_username);
+            return employee;
+        }
+    } catch (SQLException e) {
+        System.out.println("Connection Failed: " + e.getMessage());
+    }
+        return null;
+    }
+
+    @Override
+    public Boolean insertIntoEmployees(Employee emp, String pwd) {
+        return null;
+    }
+
+    @Override
+    public Boolean updateEmployeeName(int empId, String name) {
+        return null;
+    }
+
+    @Override
+    public Boolean deleteEmployeeByName(int empId) {
+        return null;
+    }
+
+    @Override
+    public String selectEmployeePwdById(int empId) {
+        return "";
+    }
+
+    @Override
+    public Boolean updateEmployeeUsername(int empId, String newUsername) {
+        return null;
+    }
+
+    @Override
+    public Boolean updateEmployeePwd(int empId, String newPwd) {
+        return null;
+    }
+
+    @Override
+    public Customer selectCustomerById(int custId) {
+        return null;
+    }
+
+    @Override
+    public Customer selectCustomerByUsername(String username) {
+        return null;
+    }
+
+    @Override
+    public List<Customer> selectCustomerByName(String name) {
+        return List.of();
+    }
+
+    @Override
+    public Boolean insertIntoCustomers(Customer cust, String pwd) {
+        return null;
+    }
+
+    @Override
+    public Boolean updateCustomerName(int custId, String name) {
+        return null;
+    }
+
+    @Override
+    public Boolean deleteCustomerByName(int custId) {
+        return null;
+    }
+
+    @Override
+    public Boolean freezeCustomerByName(int custId) {
+        return null;
+    }
+
+    @Override
+    public String selectCustomerPwdById(int custId) {
+        return "";
+    }
+
+    @Override
+    public Boolean updateCustomerUsername(int custId, String newUsername) {
+        return null;
+    }
+
+    @Override
+    public Boolean updateCustomerPwd(int custId, String newPwd) {
+        return null;
+    }
+
+    @Override
+    public BankAccount selectBankAccountByAccNum(int accNum) {
+        return null;
+    }
+
+    @Override
+    public Boolean insertIntoBankAccounts(BankAccount acc) {
+        return null;
+    }
+
+    @Override
+    public List<BankAccount> selectBankAccountsByCustId(int custId) {
+        return List.of();
+    }
+
+    @Override
+    public Boolean deleteBankAccountByAccNum(int accNum) {
+        return null;
+    }
+
+    @Override
+    public Boolean deleteBankAccountsByCustId(int custId) {
+        return null;
+    }
+
+    @Override
+    public List<BankAccount> selectSuspiciousAccounts() {
+        return List.of();
+    }
+
+    @Override
+    public Boolean withdraw(int accNum, double amount) {
+        return null;
+    }
+
+    @Override
+    public Boolean deposit(int accNum, double amount) {
+        return null;
+    }
+
+    @Override
+    public Boolean transferFunds(int fromAccNum, int toAccNum, double amount) {
+        return null;
+    }
+
+    @Override
+    public Transaction selectTransactionById(int transId) {
+        return null;
+    }
+
+    @Override
+    public Boolean insertIntoTransactions(Transaction trans) {
+        return null;
+    }
+
+    @Override
+    public List<Transaction> selectTransactionsByAccNum(int accNum) {
+        return List.of();
+    }
+
+    @Override
+    public List<Transaction> selectTransactionsByType(int accNum, Transaction.TransactionType type) {
+        return List.of();
+    }
+
+    @Override
+    public List<Transaction> selectTransactionsByDateRange(int accNum, LocalDate start, LocalDate end) {
+        return List.of();
+    }
+
+    @Override
+    public AccountNote selectAccountNoteById(int noteId) {
+        return null;
+    }
+
+    @Override
+    public Boolean insertIntoAccountNotes(AccountNote note) {
+        return null;
+    }
+
+    @Override
+    public List<AccountNote> selectAccountNotesByAccNum(int accNum) {
+        return List.of();
+    }
+
+    @Override
+    public List<AccountNote> selectAccountNotesByTags(int accNum, String[] tags) {
+        return List.of();
+    }
+
+    @Override
+    public List<AccountNote> selectAccountNotesByAuthor(int author) {
+        return List.of();
+    }
+
+    @Override
+    public List<AccountNote> selectAccountNotesByDateRange(LocalDate start, LocalDate end) {
+        return List.of();
+    }
+
+    @Override
+    public ActivityLog selectActivityLogById(int logId) {
+        return null;
+    }
+
+    @Override
+    public Boolean insertIntoActivityLogs(ActivityLog log) {
+        return null;
+    }
+
+    @Override
+    public List<ActivityLog> SelectActivityLogByAccNum(int accNum) {
+        return List.of();
+    }
+
+    @Override
+    public List<ActivityLog> selectActivityLogsByEmpId(int empId) {
+        return List.of();
+    }
+
+    @Override
+    public List<ActivityLog> selectActivityLogsByAction(String action) {
+        return List.of();
+    }
+
+    @Override
+    public List<ActivityLog> selectActivityLogsByDateRange(LocalDate start, LocalDate end) {
+        return List.of();
+    }
+}
+
