@@ -1,4 +1,27 @@
+//run mongosh ["db-connection-string"] --username [db-user-name] --file .\database\mongodb\setup.js
+//make sure to replace the connection string and db username with your own
 
-use("banking_app");
-load("create_collections.js");
-load("insert_data.js");
+const databaseName = process.env.MONGODB_DATABASE;
+
+if (!databaseName) {
+    throw new Error("MONGODB_DATABASE has not been set as an environment variable.")
+}
+
+
+use(process.env.MONGODB_DATABASE);
+
+db.activityLog.insertOne({
+    empId: 1,
+    accNum: 2,
+    action: "Transfer",
+    date: new Date()
+});
+
+db.accountNotes.insertOne({
+    accNum: 1,
+    note: "Employee Assisted Transfer",
+    tags: ["customer-request"],
+    transId: 2,
+    date: new Date(),
+    author: 2
+});
