@@ -12,16 +12,16 @@ WITH new_customer AS (
     INSERT INTO bankAccounts (custId, balance, acctType)
     SELECT custId, 500.00, 'Checking'
     FROM new_customer
-    RETURNING acctNum),
+    RETURNING accNum),
 
     new_transaction AS (
     INSERT INTO transactions (acctNum, transType, date, amount, resBalance)
-    SELECT acctNum, 'Deposit', CURRENT_DATE, 500.00, 500.00
+    SELECT accNum, 'Deposit', CURRENT_DATE, 500.00, 500.00
     FROM new_account
            RETURNING transId
     )
 SELECT
     new_customer.custId,
-    new_account.acctNum,
+    new_account.accNum,
     new_transaction.transId
 FROM new_customer, new_account, new_transaction;

@@ -12,7 +12,7 @@ CREATE TABLE employees (
 );
 
 CREATE TABLE bankAccounts (
-      acctNum SERIAL PRIMARY KEY,
+      accNum SERIAL PRIMARY KEY,
       custId INTEGER REFERENCES customers(custId),
       balance NUMERIC(12, 2) NOT NULL,
       acctType VARCHAR(20)
@@ -20,7 +20,7 @@ CREATE TABLE bankAccounts (
 
 CREATE TABLE transactions (
     transId SERIAL PRIMARY KEY,
-    acctNum INTEGER REFERENCES bankAccounts(acctNum),
+    accNum INTEGER REFERENCES bankAccounts(accNum),
     transType VARCHAR(50) NOT NULL,
     date DATE NOT NULL,
     amount NUMERIC(12, 2) NOT NULL,
