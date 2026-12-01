@@ -4,6 +4,7 @@ import config.PostgreSQLConnection;
 import models.*;
 import java.sql.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -168,53 +169,196 @@ public class PostgreSQLBankingDAO implements BankingDAO{
     }
 
     @Override
-    public Customer selectCustomerById(int custId) {
+    public Customer selectCustomerById(int id) {
+        String sql = "SELECT * FROM customers WHERE custId = ? ";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, id);
+
+            ResultSet result = pstmt.executeQuery();
+
+            if(result.next()){
+                Integer custId = result.getInt("custId");
+                String name = result.getString("custname");
+                String username = result.getString("username");
+
+                Customer customer = new Customer(custId, name, username);
+                return customer;
+            }
+        } catch (SQLException e) {
+            System.out.println("Connection Failed: " + e.getMessage());
+        }
         return null;
     }
 
     @Override
-    public Customer selectCustomerByUsername(String username) {
+    public Customer selectCustomerByUsername(String custUsername) {
+        String sql = "SELECT * FROM customers WHERE username = ? ";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, custUsername);
+
+            ResultSet result = pstmt.executeQuery();
+
+            if(result.next()){
+                Integer id = result.getInt("custId");
+                String name = result.getString("custname");
+                String username = result.getString("username");
+
+                Customer customer = new Customer(id, name, username);
+                return customer;
+            }
+        } catch (SQLException e) {
+            System.out.println("Connection Failed: " + e.getMessage());
+        }
         return null;
     }
 
     @Override
     public List<Customer> selectCustomerByName(String name) {
+        String sql = "SELECT * FROM customers WHERE custname = ? ";
+        List<Customer> customerList = new ArrayList<>();
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, name);
+
+            try(ResultSet result = pstmt.executeQuery()) {
+                while (result.next()) {
+                    Integer id = result.getInt("custId");
+                    String custname = result.getString("custname");
+                    String username = result.getString("username");
+
+                    Customer customer = new Customer(id, custname, username);
+                    customerList.add(customer);
+                }
+            }
+            return customerList;
+        } catch (SQLException e) {
+            System.out.println("Connection Failed: " + e.getMessage());
+        }
+
         return List.of();
     }
 
     @Override
     public Boolean insertIntoCustomers(Customer cust, String pwd) {
+        String sql = "INSERT INTO customers (custName, username, custPassword) VALUES (?, ?, ?)";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, cust.getName());
+            pstmt.setString(2, cust.getUserName());
+            pstmt.setString(3, pwd);
+
+            try {
+                int rowsUpdated = pstmt.executeUpdate();
+                return rowsUpdated > 0;
+            } catch (SQLException e) {
+                System.out.println("Insert Failed: " + e.getMessage());
+                return false;
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Connection Failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+    @Override
+    public Boolean updateCustomerName(int id, String name) {
+        String sql = "UPDATE customers SET custname = ? WHERE custid = ?";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, name);
+            pstmt.setInt(2, id);
+            int rowsUpdated = pstmt.executeUpdate();
+
+            return rowsUpdated > 0;
+        } catch (SQLException e) {
+            System.out.println("Update Failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+    @Override
+    public Boolean deleteCustomerByName(int id) {
+        String sql = "DELETE FROM customers WHERE custid = ?";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, id);
+            int rowsDeleted = pstmt.executeUpdate();
+
+            return rowsDeleted > 0;
+        } catch (SQLException e) {
+            System.out.println("Delete Failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+    @Override
+    public Boolean freezeCustomerByName(int id) {
+        String sql = "UPDATE bankaccounts SET acctfreeze = ? WHERE custid = ?";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, "FROZEN");
+            pstmt.setInt(2, id);
+            int rowsUpdated = pstmt.executeUpdate();
+
+            return rowsUpdated > 0;
+        } catch (SQLException e) {
+            System.out.println("Update Failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+    @Override
+    public String selectCustomerPwdById(int id) {
+        String sql = "SELECT custpassword FROM customers WHERE custId = ?";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, id);
+
+            try(ResultSet result = pstmt.executeQuery()){
+                if (result.next()) {
+                    return result.getString("custpassword");
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Query Failed: " + e.getMessage());
+        }
         return null;
     }
 
     @Override
-    public Boolean updateCustomerName(int custId, String name) {
-        return null;
+    public Boolean updateCustomerUsername(int id, String newUsername) {
+        String sql = "UPDATE customers SET username = ? WHERE custId = ?";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, newUsername);
+            pstmt.setInt(2, id);
+            int rowsUpdated = pstmt.executeUpdate();
+
+            return rowsUpdated > 0;
+        } catch (SQLException e) {
+            System.out.println("Update Failed: " + e.getMessage());
+            return false;
+        }
     }
 
     @Override
-    public Boolean deleteCustomerByName(int custId) {
-        return null;
-    }
+    public Boolean updateCustomerPwd(int id, String newPwd) {
+        String sql = "UPDATE customers SET custpassword = ? WHERE custId = ?";
 
-    @Override
-    public Boolean freezeCustomerByName(int custId) {
-        return null;
-    }
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, newPwd);
+            pstmt.setInt(2, id);
+            int rowsUpdated = pstmt.executeUpdate();
 
-    @Override
-    public String selectCustomerPwdById(int custId) {
-        return "";
-    }
-
-    @Override
-    public Boolean updateCustomerUsername(int custId, String newUsername) {
-        return null;
-    }
-
-    @Override
-    public Boolean updateCustomerPwd(int custId, String newPwd) {
-        return null;
+            return rowsUpdated > 0;
+        } catch (SQLException e) {
+            System.out.println("Update Failed: " + e.getMessage());
+            return false;
+        }
     }
 
     @Override
