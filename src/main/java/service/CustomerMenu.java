@@ -2,6 +2,7 @@ package service;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
@@ -20,6 +21,7 @@ public class CustomerMenu {
         menuLoop:
         while(true){
             System.out.print("""
+
                 1. Update your profile
                 2. Open a new banking account
                 3. View your banking accounts
@@ -27,13 +29,12 @@ public class CustomerMenu {
                 5. Deposit
                 6. Withdraw
                 7. Transfer
-                8. View Transaction History
-                9. Logout
+                8. Logout
                 Press the one of the options above: """);
             String userInput = input.nextLine().trim();
             switch(userInput){
                 case "1" ->{
-                    if(updateProfile(input, custAcc))
+                    if(EmployeeMenu.updateProfile(input, custAcc))
                         System.out.println("Your profile was successfully updated");
                     else
                         System.out.println("We were unable to update your profile");
@@ -45,15 +46,7 @@ public class CustomerMenu {
                         System.out.println("We were unable to create an account");
                 }
                 case "3" ->{
-                    List<BankAccount> accounts = bDao.selectBankAccountsByCustId(custAcc.getId());
-                    if(accounts.size() == 0)
-                        System.out.println("You have no accounts");
-                    else{
-                        System.out.println("==================ACCOUNTS====================");
-                        for(BankAccount acc : accounts)
-                            System.out.printf("Account Number: %s | Account type: %s | Balance: %.2f\n", acc.getAccountNumber(), acc.getType(), acc.getBalance());
-                        System.out.println("==============================================");
-                    }
+                    viewAccounts(input, custAcc);
                 }
                 case "4" -> {
                     if(deleteBankAccount(input, custAcc))
@@ -79,45 +72,10 @@ public class CustomerMenu {
                     else
                         System.out.println("We were unable to transfer funds between your accounts");
                 }
-                case "8" ->{
-                    if(viewTransactionHistory(input, custAcc))
-                        System.out.println("Your transaction history have been successfully displayed");
-                    else
-                        System.out.println("We were unable to display your transaction history");
-                }
-                case "9" -> {
+                case "8" -> {
                     System.out.println("Logging out");
                     break menuLoop;
                 }
-            }
-        }
-    }
-
-    //Case 1
-    public static boolean updateProfile(Scanner input, Customer custAcc){
-        System.out.print("""
-            1. Name
-            2. Username
-            3. Password
-            Choose to update one of the options above: """);
-        String userInput = input.nextLine().trim();
-        switch(userInput){
-            case "1" ->{
-                System.out.print("Enter your new name: ");
-                return bDao.updateCustomerName(custAcc.getId(), input.nextLine());
-            }
-            case "2" ->{
-                System.out.print("Enter your new username: ");
-                return bDao.updateCustomerUsername(custAcc.getId(), input.nextLine());
-            }
-            case "3" ->{
-                System.out.print("Enter your new password: ");
-                String hashedPwd = PasswordUtil.hashPassword(input.nextLine());
-                return bDao.updateEmployeePwd(custAcc.getId(), hashedPwd);
-            }
-            default ->{
-                System.out.println("Invalid option");
-                return false;
             }
         }
     }
@@ -131,28 +89,145 @@ public class CustomerMenu {
             input.nextLine();
         }
         else{
+            input.nextLine();
             System.out.println("Invalid balance value");
             return false;
         }
 
         System.out.print("""
+
             1. Create Checking Account
             2. Create Saving Account
             Choose an account type: """);
         String userInput = input.nextLine();
         switch(userInput){
             case "1" -> {
-                bDao.insertIntoBankAccounts(new BankAccount(custAcc.getId(), balance, BankAccount.AccountType.CHECKING));
+                return bDao.insertIntoBankAccounts(new BankAccount(custAcc.getId(), balance, BankAccount.AccountType.CHECKING));
             }
             case "2" -> {
-                bDao.insertIntoBankAccounts(new BankAccount(custAcc.getId(), balance, BankAccount.AccountType.SAVING));
+                return bDao.insertIntoBankAccounts(new BankAccount(custAcc.getId(), balance, BankAccount.AccountType.SAVING));
             }
             default ->{
                 System.out.println("Invalid option");
                 return false;
             }
         }   
-        return true;
+    }
+
+    // Case 3
+    public static boolean viewAccounts(Scanner input, Customer custAcc){
+        List<BankAccount> accounts = bDao.selectBankAccountsByCustId(custAcc.getId());
+        if(accounts.size() == 0)
+            System.out.println("You have no accounts");
+        else{
+            BankAccount selectedAcc = null;
+            while(true){
+                Map<Integer, BankAccount> accOption = new HashMap<>();
+                int i = 1;
+                System.out.println("\n==================ACCOUNTS====================");
+                for(BankAccount acc : accounts){
+                    System.out.printf(i + ". Account Number: %s | Account type: %s | Balance: %.2f | Frozen: %s\n", acc.getAccountNumber(), acc.getType(), acc.getBalance(), acc.isFrozen());
+                    accOption.put(i++, acc);
+                }
+                System.out.println(i + ". Exit view");
+                System.out.println("==============================================");
+                System.out.print("Select the account you wish to view or exit: ");
+                if(input.hasNextInt()){
+                    int userInput = input.nextInt();
+                    input.nextLine();
+                    if(userInput == i)
+                        return true;
+                    selectedAcc = accOption.get(userInput);
+                    if(selectedAcc != null)
+                        break;
+                    else
+                        System.out.println("Invalid input");
+                }
+                else{
+                    input.nextLine();
+                    System.out.println("Invalid input");
+                }
+            }
+            return viewTransactionHistory(input, selectedAcc);
+        }
+        return false;
+    }
+
+    public static boolean viewTransactionHistory(Scanner input, BankAccount selectedAcc){
+        if(selectedAcc != null){
+            System.out.print("""
+
+                    1. Filter by date
+                    2. Filter by type
+                    3. View all
+                    Choose a filter option: """);
+
+            String userInput = input.nextLine().trim();
+
+            switch(userInput){
+                case "1" ->{ //filter by date
+                    System.out.print("Enter your start date in YYYY-MM-DD format: ");
+                    String startDateStr = input.nextLine().trim();
+                    System.out.print("Enter your end date in YYYY-MM-DD format: ");
+                    String endDateStr = input.nextLine().trim();
+                    LocalDate startDate = null;
+                    LocalDate endDate = null;
+
+                    //parse will succeed if the str format is correct
+                    try {
+                        startDate = LocalDate.parse(startDateStr);
+                        endDate = LocalDate.parse(endDateStr);
+                    } catch (DateTimeParseException e) {
+                        System.out.println("Invalid date format");
+                        return false;
+                    }
+
+                    List<Transaction> transactions = bDao.selectTransactionsByDateRange(selectedAcc.getAccountNumber(), startDate, endDate);
+                    if(viewTransactions(transactions)){
+                        System.out.println("Filtered transaction history by " + startDateStr + " and " + endDateStr);
+                        return true;
+                    }
+                }
+                case "2" ->{ //filter by type
+                    System.out.print("""
+
+                        1. WITHDRAWAL
+                        2. DESPOSIT
+                        3. TRANSFER
+                        Choose transaction type: """);
+                    String typeOption = input.nextLine().trim();
+                    List<Transaction> transactions = null;
+                    //map util to print out transaction type detail
+                    Map<String, String> typeMap = Map.of("1", "withdrawal", "2", "deposit", "3", "transfer");
+                    
+                    if(typeOption.equals("1"))
+                        transactions = bDao.selectTransactionsByType(selectedAcc.getAccountNumber(), TransactionType.WITHDRAWAL);
+                    else if(typeOption.equals("2"))
+                        transactions = bDao.selectTransactionsByType(selectedAcc.getAccountNumber(), TransactionType.DEPOSIT);
+                    else if(typeOption.equals("3"))
+                        transactions = bDao.selectTransactionsByType(selectedAcc.getAccountNumber(), TransactionType.TRANSFER);
+                    else{
+                        System.out.println("Invalid option");
+                        return false;
+                    }
+
+                    if(viewTransactions(transactions)){
+                        System.out.println("Filtered by transaction type" + typeMap.get(typeOption));
+                        return true;
+                    }
+                }
+                case "3" ->{//view all transactions
+                    List<Transaction> transactions = bDao.selectTransactionsByAccNum(selectedAcc.getAccountNumber());
+                    if(viewTransactions(transactions)){
+                        System.out.println("Account's full transaction history is above!");
+                        return true;
+                    }
+                }
+                default ->
+                    System.out.println("Invalid input");
+            }
+        }
+        return false;
     }
 
     //HELPER for case 4-7: check if the account the customer selects belongs to the customer's accounts
@@ -171,6 +246,7 @@ public class CustomerMenu {
                 return acc;
         }
         else{
+            input.nextLine();
             System.out.println("Invalid account number");
         }
         return null;
@@ -183,9 +259,9 @@ public class CustomerMenu {
             System.out.println("You have no accounts to withdraw from");
             return null;
         }
-        System.out.println("==================ACCOUNTS====================");
+        System.out.println("\n==================ACCOUNTS====================");
         for(BankAccount acc : accounts)
-            System.out.printf("Account Number: %s | Account type: %s | Balance: %.2f\n", acc.getAccountNumber(), acc.getType(), acc.getBalance());
+            System.out.printf("Account Number: %s | Account type: %s | Balance: %.2f | Frozen: %s\n", acc.getAccountNumber(), acc.getType(), acc.getBalance(), acc.isFrozen());
         System.out.println("==============================================");
         return accounts;
     }
@@ -220,8 +296,10 @@ public class CustomerMenu {
                 else
                     System.out.println("Your deposit amount can't be 0 or less!");
             }
-            else
+            else{
+                input.nextLine();
                 System.out.println("Invalid amount value");
+            }
         }
         return false;
     }
@@ -245,8 +323,10 @@ public class CustomerMenu {
                         System.out.println("Your withdrawal amount can't be greater than your account balance and can't be 0 or less!");
                     }
                 }
-                else
+                else{
+                    input.nextLine();
                     System.out.println("Invalid amount value");
+                }
             }
             else
                 System.out.println("Your account is frozen! You can't withdraw from your account while it is frozen.");
@@ -277,8 +357,10 @@ public class CustomerMenu {
                         System.out.println("Your transfer amount can't be greater than your source account balance and can't be 0 or less");
                     }
                 }
-                else
+                else{
+                    input.nextLine();
                     System.out.println("Invalid amount value");
+                }
             }
             else
                 System.out.println("Your source account is frozen! You can't transfer from your account while it is frozen.");
@@ -289,7 +371,7 @@ public class CustomerMenu {
     //Helper for case 8: Displays transaction history
     public static boolean viewTransactions(List<Transaction> transactions){
         if(transactions != null && transactions.size() != 0){
-            System.out.println("==================TRANSACTION HISTORY====================");
+            System.out.println("\n==================TRANSACTION HISTORY====================");
             for(Transaction t: transactions)
                 System.out.println(t);
             System.out.println("=========================================================");
@@ -300,87 +382,4 @@ public class CustomerMenu {
             return false;
         }
     }
-
-    //Case 8
-    public static boolean viewTransactionHistory(Scanner input, Customer custAcc){
-        List<BankAccount> accounts = hasAccounts(custAcc);
-        if(accounts == null || accounts.size() == 0){
-            System.out.println("You don't have an account to view transaction history");
-            return false;
-        }
-
-        System.out.print("Type the account number you wish to view: ");
-        BankAccount acc = isCustAccount(accounts, input, false); 
-        if(acc != null){
-            System.out.print("""
-                    1. Filter by date
-                    2. Filter by type
-                    3. View all
-                    Choose a filter option: """);
-
-            String userInput = input.nextLine().trim();
-
-            switch(userInput){
-                case "1" ->{ //filter by date
-                    System.out.print("Enter your start date in YYYY-MM-DD format: ");
-                    String startDateStr = input.nextLine().trim();
-                    System.out.print("Enter your end date in YYYY-MM-DD format: ");
-                    String endDateStr = input.nextLine().trim();
-                    LocalDate startDate = null;
-                    LocalDate endDate = null;
-
-                    //parse will succeed if the str format is correct
-                    try {
-                        startDate = LocalDate.parse(startDateStr);
-                        endDate = LocalDate.parse(endDateStr);
-                    } catch (DateTimeParseException e) {
-                        System.out.println("Invalid date format");
-                        return false;
-                    }
-
-                    List<Transaction> transactions = bDao.selectTransactionsByDateRange(acc.getAccountNumber(), startDate, endDate);
-                    if(viewTransactions(transactions)){
-                        System.out.println("Your transaction history filtered by " + startDateStr + " and " + endDateStr + " is above!");
-                        return true;
-                    }
-                }
-                case "2" ->{ //filter by type
-                    System.out.print("""
-                        1. WITHDRAWAL
-                        2. DESPOSIT
-                        3. TRANSFER
-                        Choose transaction type: """);
-                    String typeOption = input.nextLine().trim();
-                    List<Transaction> transactions = null;
-                    //map util to print out transaction type detail
-                    Map<String, String> typeMap = Map.of("1", "withdrawal", "2", "deposit", "3", "transfer");
-                    
-                    if(typeOption.equals("1"))
-                        transactions = bDao.selectTransactionsByType(acc.getAccountNumber(), TransactionType.WITHDRAWAL);
-                    else if(typeOption.equals("2"))
-                        transactions = bDao.selectTransactionsByType(acc.getAccountNumber(), TransactionType.DEPOSIT);
-                    else if(typeOption.equals("3"))
-                        transactions = bDao.selectTransactionsByType(acc.getAccountNumber(), TransactionType.TRANSFER);
-                    else{
-                        System.out.println("Invalid option");
-                        return false;
-                    }
-
-                    if(viewTransactions(transactions)){
-                        System.out.println("Your transaction history filtered by " + typeMap.get(typeOption) + " is above!");
-                        return true;
-                    }
-                }
-                case "3" ->{//view all transactions
-                    List<Transaction> transactions = bDao.selectTransactionsByAccNum(acc.getAccountNumber());
-                    if(viewTransactions(transactions)){
-                        System.out.println("Your full transaction history is above!");
-                        return true;
-                    }
-                }
-            }
-        }
-        return false;
-    }
-    
 }

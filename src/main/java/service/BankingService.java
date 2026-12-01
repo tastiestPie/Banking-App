@@ -1,5 +1,6 @@
 package service;
 import static service.CustomerMenu.customerMenu;
+import static service.EmployeeMenu.employeeMenu;
 
 import java.util.Scanner;
 
@@ -29,6 +30,8 @@ public class BankingService {
                         System.out.println("Login Successful!");
                         if(!perm)
                             customerMenu(input, (Customer)userAccount);
+                        else
+                            employeeMenu(input, (Employee)userAccount);
                     }
                     else{
                         System.out.println("Login Fail");

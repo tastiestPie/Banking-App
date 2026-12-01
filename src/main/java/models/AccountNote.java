@@ -11,13 +11,13 @@ public class AccountNote {
     private int noteId;
     private int accNum;
     private String note;
-    private String [] tags; //create index for tags field in account notes collection so it become multikey index
+    private Set<String> tags; //create index for tags field in account notes collection so it become multikey index
     private int transId;
     private LocalDate date;
-    private int author;
+    private int author; //EmpId
 
-    //-1 noteId for inserting new notes
-    public AccountNote(int noteId, int accNum, String note, String [] tags, LocalDate date, int author, int transId){
+    //-1 noteId for inserting new notes and -1 transid if no related transaction
+    public AccountNote(int noteId, int accNum, String note, Set<String> tags, LocalDate date, int author, int transId){
         this.noteId = noteId;
         this.accNum = accNum;
         this.note = note;
@@ -27,26 +27,22 @@ public class AccountNote {
         this.author = author;
     }
 
-    //transaction id is optional, so we can have a constructor without it
-    public AccountNote(int noteId, int accNum, String note, String [] tags, LocalDate date, int author){
-        this(noteId, accNum, note, tags, date, author, -1);
-    }
-
     //Getters and Setters
     public int getNoteId(){return noteId;}
     public int getAccNum(){return accNum;}
     public String getNote(){return note;}
-    public String [] getTags(){return tags;}
+    public Set<String> getTags(){return tags;}
     public int getTransId(){return transId;}
     public LocalDate getDate(){return date;}
     public int getAuthor(){return author;}
     public static Set<String> getAvailableTags(){return Collections.unmodifiableSet(availableTags);} // return unmodifiable set
     public void setNote(String note){this.note = note;}
 
-    public boolean addTag(String tag){
-        tag = tag.toLowerCase().trim().replace(' ', '-');
-        return availableTags.add(tag);
+    public static boolean addTags(Set<String> tag){
+        return availableTags.addAll(tag);
     }
     public boolean deleteTag(String tag){return availableTags.remove(tag);}
-    public String toString(){return note;}
+    public String toString(){return String.format(
+        "NoteId: %d | Attached AccNum: %d | Note: %s | Tags: %s | TID: %d | Date: %s | AuthorId: %d"
+        , noteId, accNum, note, tags.toString(), transId, date.toString(), author);}
 }

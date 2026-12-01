@@ -2,9 +2,11 @@ package dao;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 
 import models.AccountNote;
 import models.ActivityLog;
+import models.ActivityLog.ActionType;
 import models.BankAccount;
 import models.Customer;
 import models.Employee;
@@ -15,8 +17,8 @@ public class TestBankingDao implements BankingDAO{
     Customer testCustomer = new Customer(0, "Test Customer", "Test Customer");
     BankAccount testBankAccount = new BankAccount(0, 0, 0, BankAccount.AccountType.CHECKING);
     Transaction testTransaction = new Transaction(0, 0, Transaction.TransactionType.WITHDRAWAL, LocalDate.now(), 0, 0);
-    AccountNote testAccountNote = new AccountNote(0, 0, "test note", new String[]{"test"}, LocalDate.now(), 0);
-    ActivityLog testActivityLog = new ActivityLog(0, 0, "Test activity log", LocalDate.now());
+    AccountNote testAccountNote = new AccountNote(0, 0, "test note", Set.of("general"), LocalDate.now(), 0, -1);
+    ActivityLog testActivityLog = new ActivityLog(0, ActionType.VIEW_CUSTOMER_ACCOUNT, 0, LocalDate.now());
     
     //Employee methods
     public Employee selectEmployeeById(int empId){return testEmployee;}
@@ -32,8 +34,7 @@ public class TestBankingDao implements BankingDAO{
     //Customer methods
     public Customer selectCustomerById(int custId){return testCustomer;}
     public Customer selectCustomerByUsername(String username){return testCustomer;}
-    public List<Customer> selectCustomerByName(String name) {return List.of();}
-
+    public List<Customer> selectCustomerByName(String name){return List.of(testCustomer);}
     public Boolean insertIntoCustomers(Customer cust, String pwd){return true;}
     public Boolean updateCustomerName(int custId, String newName){return true;}
     public Boolean deleteCustomerByName(int custId){return true;}
@@ -53,6 +54,8 @@ public class TestBankingDao implements BankingDAO{
     public Boolean deleteBankAccountsByCustId(int custId){return true;}
     public Boolean transferFunds(int fromAccNum, int toAccNum, double amount){return true;}
     public List<BankAccount> selectSuspiciousAccounts(){return List.of(testBankAccount);} //based on account notes
+    public Boolean freezeAcc(int accNum){return true;}
+    public Boolean unfreezeAcc(int accNum){return true;}
 
     //Transaction methods
     public Transaction selectTransactionById(int transId){return testTransaction;}
@@ -64,19 +67,17 @@ public class TestBankingDao implements BankingDAO{
     //AccountNote methods
     public AccountNote selectAccountNoteById(int transId){return testAccountNote;}
     public Boolean insertIntoAccountNotes(AccountNote note){return true;}
+    public List<AccountNote> selectAllAccountNotesByTags(String [] tags){return List.of(testAccountNote);}
     public List<AccountNote> selectAccountNotesByAccNum(int accNum){return List.of(testAccountNote);} //order by newest first
-    public List<AccountNote> selectAccountNotesByTags(int accNum, String[] tags) {return List.of();}
-
-    public List<AccountNote> selectAccountNotesByTags(String [] tags){return List.of(testAccountNote);} // searching account notes by 1 or more tags
-    public List<AccountNote> selectAccountNotesByAuthor(int author){return List.of(testAccountNote);}
-    public List<AccountNote> selectAccountNotesByDateRange(LocalDate start, LocalDate end){return List.of(testAccountNote);} 
+    public List<AccountNote> selectAccountNotesByTags(int accNum, String [] tags){return List.of(testAccountNote);} // searching account notes by 1 or more tags
+    public List<AccountNote> selectAccountNotesByAuthor(int accNum, int author){return List.of(testAccountNote);}
+    public List<AccountNote> selectAccountNotesByDateRange(int accNum, LocalDate start, LocalDate end){return List.of(testAccountNote);} 
 
     //Activity Log methods
     public ActivityLog selectActivityLogById(int logId){return testActivityLog;}
     public Boolean insertIntoActivityLogs(ActivityLog log){return true;}
-    public List<ActivityLog> SelectActivityLogByAccNum(int accNum) {return List.of();}
-
-    public List<ActivityLog> selectActivityLogsByEmpId(int empId){return List.of(testActivityLog);}
-    public List<ActivityLog> selectActivityLogsByAction(String action){return List.of(testActivityLog);}
-    public List<ActivityLog> selectActivityLogsByDateRange(LocalDate start, LocalDate end){return List.of(testActivityLog);}
+    public List<ActivityLog> SelectActivityLogByAccNum(int accNum){return List.of(testActivityLog);}
+    public List<ActivityLog> selectActivityLogsByEmpId(int accNum, int empId){return List.of(testActivityLog);}
+    public List<ActivityLog> selectActivityLogsByAction(int accNum, ActionType action){return List.of(testActivityLog);}
+    public List<ActivityLog> selectActivityLogsByDateRange(int accNum, LocalDate start, LocalDate end){return List.of(testActivityLog);}
 }
