@@ -13,7 +13,6 @@ import models.BankAccount;
 import models.Customer;
 import models.Transaction;
 import models.Transaction.TransactionType;
-import util.PasswordUtil;
 
 public class CustomerMenu {
     private static BankingDAO bDao = new TestBankingDao();
@@ -126,7 +125,7 @@ public class CustomerMenu {
                 int i = 1;
                 System.out.println("\n==================ACCOUNTS====================");
                 for(BankAccount acc : accounts){
-                    System.out.printf(i + ". Account Number: %s | Account type: %s | Balance: %.2f | Frozen: %s\n", acc.getAccountNumber(), acc.getType(), acc.getBalance(), acc.isFrozen());
+                    System.out.println(i + ". " + acc);
                     accOption.put(i++, acc);
                 }
                 System.out.println(i + ". Exit view");
@@ -261,7 +260,7 @@ public class CustomerMenu {
         }
         System.out.println("\n==================ACCOUNTS====================");
         for(BankAccount acc : accounts)
-            System.out.printf("Account Number: %s | Account type: %s | Balance: %.2f | Frozen: %s\n", acc.getAccountNumber(), acc.getType(), acc.getBalance(), acc.isFrozen());
+            System.out.println(acc);
         System.out.println("==============================================");
         return accounts;
     }

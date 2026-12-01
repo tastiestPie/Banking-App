@@ -36,4 +36,8 @@ public class BankAccount {
     public boolean equals(BankAccount otherAcc){
         return this.accNum == otherAcc.getAccountNumber();
     }
+
+    public String toString(){
+        return String.format("Account Number: %s | Account type: %s | Balance: %.2f | Frozen: %s\n", accNum, type, balance, frozen);
+    }
 }

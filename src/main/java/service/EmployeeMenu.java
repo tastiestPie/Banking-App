@@ -10,6 +10,7 @@ import models.AccountNote;
 import models.ActivityLog;
 import models.ActivityLog.ActionType;
 import models.BankAccount;
+import models.Customer;
 import models.Employee;
 import models.UserAccountInterface;
 import util.InputValidationUtil;
@@ -27,11 +28,9 @@ public class EmployeeMenu {
                 1. Update your profile
                 2. View Customer Accounts
                 3. Perform Wire Transfer
-                4. Freeze an account
-                5. Unfreeze an account
-                6. View suspicious accounts
-                7. Search All Notes  
-                8. Logout
+                4. View suspicious accounts
+                5. Search All Notes  
+                6. Logout
                 Press the one of the options above: """);
             String userInput = input.nextLine().trim();
             switch(userInput){
@@ -42,8 +41,7 @@ public class EmployeeMenu {
                         System.out.println("We were unable to update your profile");
                 }
                 case "2" ->{
-                    ViewCustomerAccount.e = empAcc;
-                    ViewCustomerAccount.viewCustomerAccounts(input);
+                    viewCustomerAccounts(input);
                 }
                 case "3" ->{
                     if(wireTransfer(input, empAcc)){
@@ -53,40 +51,12 @@ public class EmployeeMenu {
                         System.out.println("We were unable to perform the wire transfer");
                 }
                 case "4" ->{
-                    System.out.print("Enter the bank account number you wish to freeze: ");
-                    int accNumInput = InputValidationUtil.validIntInput(input);
-                    if(accNumInput != -1){
-                        if(bDao.freezeAcc(accNumInput)){
-                            System.out.println("Account: " + accNumInput + " is successfully frozen");
-                            bDao.insertIntoActivityLogs(new ActivityLog(e.getId(), ActionType.FREEZING, accNumInput, LocalDate.now()));
-                        }
-                        else
-                            System.out.println("We were unable to freeze this account");
-                    }
-                    else
-                        System.out.println("Invalid account number");
-                }
-                case "5" ->{
-                    System.out.print("Enter the bank account number you wish to unfreeze: ");
-                    int accNumInput = InputValidationUtil.validIntInput(input);
-                    if(accNumInput != -1){
-                        if(bDao.unfreezeAcc(accNumInput)){
-                            System.out.println("Account: " + accNumInput + " is no longer frozen");
-                            bDao.insertIntoActivityLogs(new ActivityLog(e.getId(), ActionType.UNFREEZING, accNumInput, LocalDate.now()));
-                        }
-                        else
-                            System.out.println("We were unable to unfreeze this account");
-                    }
-                    else
-                        System.out.println("Invalid account number");
-                }
-                case "6" ->{
                     String[] suspiciousTag = new String[]{"suspicious-activity"};
                     List<AccountNote> notes = bDao.selectAllAccountNotesByTags(suspiciousTag);
                     if(!ViewCustomerAccount.displayNotes(notes))
                         System.out.println("We were unable to display suspcious notes");
                 }
-                case "7" ->{
+                case "5" ->{
                     String allTagsStr = String.join(", ", AccountNote.getAvailableTags());
                     System.out.printf("""
                         Here are all the available tags you can search by: %s
@@ -104,7 +74,7 @@ public class EmployeeMenu {
                     else
                         System.out.println("You did not enter a tag to search by");
                 }
-                case "8" ->{
+                case "6" ->{
                     System.out.println("Logging out");
                     break menuLoop;
                 }
@@ -136,7 +106,7 @@ public class EmployeeMenu {
                 if(acc instanceof Employee)
                     return bDao.updateEmployeeUsername(acc.getId(), input.nextLine());
                 else
-                    return bDao.updateCustomerName(acc.getId(), input.nextLine());
+                    return bDao.updateCustomerUsername(acc.getId(), input.nextLine());
             }
             case "3" ->{
                 System.out.print("Enter your new password: ");
@@ -159,6 +129,44 @@ public class EmployeeMenu {
         }
     }
 
+    //Case 2
+    public static boolean viewCustomerAccounts(Scanner input){
+        System.out.print("Enter customer ID. Leave blank if unknown: ");
+        String custIdStr = input.nextLine();
+        if(!custIdStr.isBlank()){
+            try{
+                int custId = Integer.parseInt(custIdStr);
+                if(bDao.selectCustomerById(custId) == null){
+                    System.out.println("Customer account not found");
+                    return false;
+                }
+                List<BankAccount> accounts = bDao.selectBankAccountsByCustId(custId);
+                if(accounts == null){
+                    System.out.println("We cannot find any accounts for this customer");
+                    return false;
+                }
+                ViewCustomerAccount.viewAndSelectAccounts(input, accounts, e.getId());
+            }
+            catch(NumberFormatException e){
+                System.out.println("Invalid customer ID");
+                return false;
+            }
+        }
+        //case where we dont know customerID but know username
+        else{
+            System.out.print("Enter your customer account username: ");
+            String cusUsername = input.nextLine();
+            Customer custAcc = bDao.selectCustomerByUsername(cusUsername);
+            List<BankAccount> accounts = bDao.selectBankAccountsByCustId(custAcc.getId());
+            if(accounts == null){
+                System.out.println("We cannot find any accounts for this customer");
+                return false;
+            }
+            ViewCustomerAccount.viewAndSelectAccounts(input, accounts, e.getId());
+        }
+        return true;
+    }
+
     //case 3
     public static boolean wireTransfer(Scanner input, Employee empAcc){
         System.out.print("Enter in the source bank account number: ");
@@ -175,6 +183,12 @@ public class EmployeeMenu {
             System.out.println("We are unable to find the account(s) you are trying to transfer with");
             return false;
         }
+        else{
+            System.out.println("\nSource Bank Account Info");
+            System.out.println(b1);
+            System.out.println("Destination Bank Account Info");
+            System.out.println(b2);
+        }
 
         System.out.print("Enter in the amount you wish to transfer: ");
         int amount = InputValidationUtil.validIntInput(input);
@@ -188,7 +202,17 @@ public class EmployeeMenu {
         }
 
         if(bDao.transferFunds(sourceAccNum, destinationAccNum, amount)){
-            bDao.insertIntoActivityLogs(new ActivityLog(e.getId(), ActionType.WIRE_TRANSFER, b1.getAccountNumber(), LocalDate.now()));
+            //forcing employee to leave a note and add create_note activity log on both accounts
+            System.out.println("Please write a notes for the source bank account");
+            ViewCustomerAccount.leaveNoteAndLog(input, b1, e.getId(), "wire-transfer"); 
+            System.out.println("Please write a note for the destination account");
+            ViewCustomerAccount.leaveNoteAndLog(input, b2, e.getId(), "wire-transfer"); 
+
+            //Creating wire_transfer activity logs
+            ActivityLog wireSrcLog = new ActivityLog(e.getId(), ActionType.WIRE_TRANSFER, b1.getAccountNumber(), LocalDate.now());
+            ViewCustomerAccount.addActivityLog(input, wireSrcLog);
+            ActivityLog wireDestLog = new ActivityLog(e.getId(), ActionType.WIRE_TRANSFER, b2.getAccountNumber(), LocalDate.now());
+            ViewCustomerAccount.addActivityLog(input, wireDestLog);
             return true;
         }
         return false;
