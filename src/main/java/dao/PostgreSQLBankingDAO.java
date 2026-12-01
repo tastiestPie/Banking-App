@@ -99,24 +99,72 @@ public class PostgreSQLBankingDAO implements BankingDAO{
         }
     }
 
+    //Double Check intended usage (is it supposed to be by name or by id)
     @Override
-    public Boolean deleteEmployeeByName(int empId) {
-        return null;
+    public Boolean deleteEmployeeByName(int id) {
+        String sql = "DELETE FROM employees WHERE empid = ?";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, id);
+            int rowsDeleted = pstmt.executeUpdate();
+
+            return rowsDeleted > 0;
+        } catch (SQLException e) {
+            System.out.println("Connection Failed: " + e.getMessage());
+            return false;
+        }
     }
 
     @Override
-    public String selectEmployeePwdById(int empId) {
-        return "";
+    public String selectEmployeePwdById(int id) {
+
+        String sql = "SELECT emppassword FROM employees WHERE empId = ?";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, id);
+
+            try(ResultSet result = pstmt.executeQuery()){
+                if (result.next()) {
+                    return result.getString("emppassword");
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Query Failed: " + e.getMessage());
+        }
+        return null;
     }
 
     @Override
     public Boolean updateEmployeeUsername(int empId, String newUsername) {
-        return null;
+        String sql = "UPDATE employees SET empusername = ? WHERE empid = ?";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, newUsername);
+            pstmt.setInt(2, empId);
+            int rowsUpdated = pstmt.executeUpdate();
+
+            return rowsUpdated > 0;
+        } catch (SQLException e) {
+            System.out.println("Update Failed: " + e.getMessage());
+            return false;
+        }
     }
 
     @Override
     public Boolean updateEmployeePwd(int empId, String newPwd) {
-        return null;
+        String sql = "UPDATE employees SET emppassword = ? WHERE empid = ?";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, newPwd);
+            pstmt.setInt(2, empId);
+            int rowsUpdated = pstmt.executeUpdate();
+
+            return rowsUpdated > 0;
+        } catch (SQLException e) {
+            System.out.println("Connection Failed: " + e.getMessage());
+            return false;
+        }
     }
 
     @Override
@@ -215,6 +263,16 @@ public class PostgreSQLBankingDAO implements BankingDAO{
     }
 
     @Override
+    public Boolean freezeAcc(int accNum) {
+        return null;
+    }
+
+    @Override
+    public Boolean unfreezeAcc(int accNum) {
+        return null;
+    }
+
+    @Override
     public Transaction selectTransactionById(int transId) {
         return null;
     }
@@ -255,17 +313,22 @@ public class PostgreSQLBankingDAO implements BankingDAO{
     }
 
     @Override
+    public List<AccountNote> selectAllAccountNotesByTags(String[] tags) {
+        return List.of();
+    }
+
+    @Override
     public List<AccountNote> selectAccountNotesByTags(int accNum, String[] tags) {
         return List.of();
     }
 
     @Override
-    public List<AccountNote> selectAccountNotesByAuthor(int author) {
+    public List<AccountNote> selectAccountNotesByAuthor(int accNum, int author) {
         return List.of();
     }
 
     @Override
-    public List<AccountNote> selectAccountNotesByDateRange(LocalDate start, LocalDate end) {
+    public List<AccountNote> selectAccountNotesByDateRange(int accNum, LocalDate start, LocalDate end) {
         return List.of();
     }
 
@@ -285,17 +348,17 @@ public class PostgreSQLBankingDAO implements BankingDAO{
     }
 
     @Override
-    public List<ActivityLog> selectActivityLogsByEmpId(int empId) {
+    public List<ActivityLog> selectActivityLogsByEmpId(int accNum, int empId) {
         return List.of();
     }
 
     @Override
-    public List<ActivityLog> selectActivityLogsByAction(String action) {
+    public List<ActivityLog> selectActivityLogsByAction(int accNum, ActivityLog.ActionType action) {
         return List.of();
     }
 
     @Override
-    public List<ActivityLog> selectActivityLogsByDateRange(LocalDate start, LocalDate end) {
+    public List<ActivityLog> selectActivityLogsByDateRange(int accNum, LocalDate start, LocalDate end) {
         return List.of();
     }
 }
