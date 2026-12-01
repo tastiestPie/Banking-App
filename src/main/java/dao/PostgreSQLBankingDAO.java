@@ -10,6 +10,8 @@ import java.util.List;
 
 public class PostgreSQLBankingDAO implements BankingDAO{
 
+    public static enum AccountType {CHECKING, SAVING};
+
     @Override
     public Employee selectEmployeeById(int empId){
 
@@ -363,27 +365,106 @@ public class PostgreSQLBankingDAO implements BankingDAO{
 
     @Override
     public BankAccount selectBankAccountByAccNum(int accNum) {
+        String sql = "SELECT * FROM bankAccounts WHERE accNum = ? ";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, accNum);
+
+            ResultSet result = pstmt.executeQuery();
+
+            if(result.next()){
+                Integer id = result.getInt("empId");
+                String name = result.getString("empname");
+                String username = result.getString("empUsername");
+
+                Employee employee = new Employee(id, name, username);
+                return employee;
+            }
+        } catch (SQLException e) {
+            System.out.println("Connection Failed: " + e.getMessage());
+        }
+
         return null;
     }
 
     @Override
     public Boolean insertIntoBankAccounts(BankAccount acc) {
-        return null;
+        String sql = "INSERT INTO bankAccounts (custId, balance, acctType, acctFreeze) VALUES (?, ?, ?, ?)";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, acc.getCustId());
+            pstmt.setDouble(2, acc.getBalance());
+            pstmt.setString(3, acc.getType().name());
+            pstmt.setBoolean(4, false);
+
+            try {
+                int rowsUpdated = pstmt.executeUpdate();
+                return rowsUpdated > 0;
+            } catch (SQLException e) {
+                System.out.println("Insert Failed: " + e.getMessage());
+                return false;
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Connection Failed: " + e.getMessage());
+            return false;
+        }
     }
 
     @Override
-    public List<BankAccount> selectBankAccountsByCustId(int custId) {
+    public List<BankAccount> selectBankAccountsByCustId(int id) {
+        String sql = "SELECT * FROM bankAccounts WHERE custId = ? ";
+        List<BankAccount> accountList = new ArrayList<>();
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, id);
+
+            try(ResultSet result = pstmt.executeQuery()) {
+                while (result.next()) {
+                    Integer accNum = result.getInt("accnum");
+                    Integer custId = result.getInt("custId");
+                    Double balance = result.getDouble("balance");
+                    AccountType type = AccountType.valueOf(result.getString("accttype"));
+
+                    BankAccount account = new BankAccount(accNum, custId, balance, type);
+                    accountList.add(account);
+                }
+            }
+            return accountList;
+        } catch (SQLException e) {
+            System.out.println("Connection Failed: " + e.getMessage());
+        }
+
         return List.of();
     }
 
     @Override
     public Boolean deleteBankAccountByAccNum(int accNum) {
-        return null;
+        String sql = "DELETE FROM bankAccounts WHERE accNum = ?";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, accNum);
+            int rowsDeleted = pstmt.executeUpdate();
+
+            return rowsDeleted > 0;
+        } catch (SQLException e) {
+            System.out.println("Delete Failed: " + e.getMessage());
+            return false;
+        }
     }
 
     @Override
     public Boolean deleteBankAccountsByCustId(int custId) {
-        return null;
+        String sql = "DELETE FROM bankAccounts WHERE custId = ?";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, custId);
+            int rowsDeleted = pstmt.executeUpdate();
+
+            return rowsDeleted > 0;
+        } catch (SQLException e) {
+            System.out.println("Delete Failed: " + e.getMessage());
+            return false;
     }
 
     @Override
