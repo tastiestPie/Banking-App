@@ -19,8 +19,9 @@ public class CustomerMenu {
     public static void customerMenu(Scanner input, Customer custAcc){
         menuLoop:
         while(true){
-            System.out.print("""
+            System.out.printf("""
 
+                Welcome %s              CustID: %d
                 1. Update your profile
                 2. Open a new banking account
                 3. View your banking accounts
@@ -29,7 +30,7 @@ public class CustomerMenu {
                 6. Withdraw
                 7. Transfer
                 8. Logout
-                Press the one of the options above: """);
+                Press the one of the options above: """, custAcc.getName(), custAcc.getId());
             String userInput = input.nextLine().trim();
             switch(userInput){
                 case "1" ->{

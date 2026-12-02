@@ -140,20 +140,25 @@ public class ViewCustomerAccount {
             }
         }
 
-        AccountNote newNote = null;
-        if(tag == null){ //case where we let employee chooose tags
-            String allTagsStr = String.join(", ", AccountNote.getAvailableTags());
-            System.out.printf("""
-                Here are all the available tags you can add to your notes: %s
-                Enter all tags you wish to add to your notes separated by space: """, allTagsStr);
-            String tags = input.nextLine().trim().toLowerCase();
-            String [] tagArr = tags.split(" ");
-            Set<String> tagSet = new HashSet<>(Arrays.asList(tagArr));
-            AccountNote.addTags(tagSet);
-            newNote = new AccountNote(-1, acc.getAccountNumber(), notesDetail, tagSet, LocalDate.now(), empId, tid);
-        }
-        else //case where we are writing a specific type of note(Freeze, unfreeze, wire-transfer)
-            newNote = new AccountNote(-1, acc.getAccountNumber(), notesDetail, Set.of(tag), LocalDate.now(), empId, tid);
+            
+        //case where we let employee chooose tags
+        String allTagsStr = String.join(", ", AccountNote.getAvailableTags());
+        System.out.printf("""
+            Here are all the available tags you can add to your notes: %s
+            Enter all tags you wish to add to your notes separated by comma(,): """, allTagsStr);
+        
+        //Normalizing tags
+        String tags = input.nextLine().trim().toLowerCase();
+        String [] tagArr = tags.split(",");
+        for(String t : tagArr)
+            t.replace(" ", "-");
+        Set<String> tagSet = new HashSet<>(Arrays.asList(tagArr));
+
+        //tag is used to automatically add certain tags such as wire-transfer, freeze, unfreeze, if the employee hasn't already
+        if(tag != null && tag.length() != 0)
+            tagSet.add(tag);
+        AccountNote.addTags(tagSet);
+        AccountNote newNote = new AccountNote(-1, acc.getAccountNumber(), notesDetail, tagSet, LocalDate.now(), empId, tid);
 
         //prompting user to retry if we were unable to add notes
         while(!bDao.insertIntoAccountNotes(newNote)){

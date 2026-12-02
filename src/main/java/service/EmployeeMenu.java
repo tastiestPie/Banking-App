@@ -23,15 +23,16 @@ public class EmployeeMenu {
         e = empAcc;
         menuLoop:
         while(true){
-            System.out.print("""
+            System.out.printf("""
 
+                Welcome %s              EmpID: %d
                 1. Update your profile
                 2. View Customer Accounts
                 3. Perform Wire Transfer
                 4. View suspicious accounts
                 5. Search All Notes  
                 6. Logout
-                Press the one of the options above: """);
+                Press the one of the options above: """, empAcc.getName(), empAcc.getId());
             String userInput = input.nextLine().trim();
             switch(userInput){
                 case "1" ->{
