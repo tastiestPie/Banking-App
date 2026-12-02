@@ -1,5 +1,4 @@
 import config.PostgreSQLConnection;
-import dao.PostgreSQLBankingDAO;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
@@ -8,7 +7,7 @@ import java.sql.SQLException;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-public class PostgreSQLBankingDAOTest {
+public class BankingDAOImplementationTest {
 
     @Test
     void testConnection() throws SQLException {

@@ -9,7 +9,7 @@ import java.util.List;
 import models.BankAccount.AccountType;
 import models.Transaction.TransactionType;
 
-public class PostgreSQLBankingDAO implements BankingDAO{
+public class BankingDAOImplementation implements BankingDAO{
 
     @Override
     public Employee selectEmployeeById(int empId){
