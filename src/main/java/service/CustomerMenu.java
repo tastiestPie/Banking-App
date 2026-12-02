@@ -13,15 +13,15 @@ import models.BankAccount;
 import models.Customer;
 import models.Transaction;
 import models.Transaction.TransactionType;
-import util.PasswordUtil;
 
 public class CustomerMenu {
     private static BankingDAO bDao = new TestBankingDao();
     public static void customerMenu(Scanner input, Customer custAcc){
         menuLoop:
         while(true){
-            System.out.print("""
+            System.out.printf("""
 
+                Welcome %s              CustID: %d
                 1. Update your profile
                 2. Open a new banking account
                 3. View your banking accounts
@@ -30,7 +30,7 @@ public class CustomerMenu {
                 6. Withdraw
                 7. Transfer
                 8. Logout
-                Press the one of the options above: """);
+                Press the one of the options above: """, custAcc.getName(), custAcc.getId());
             String userInput = input.nextLine().trim();
             switch(userInput){
                 case "1" ->{
@@ -84,15 +84,14 @@ public class CustomerMenu {
     public static boolean createBankAccount(Scanner input, Customer custAcc){
         double balance = 0;
         System.out.print("Enter your initial balance: ");
-        if(input.hasNextDouble()){
+        if(input.hasNextDouble())
             balance = input.nextDouble();
-            input.nextLine();
-        }
         else{
             input.nextLine();
             System.out.println("Invalid balance value");
             return false;
         }
+        input.nextLine();
 
         System.out.print("""
 
@@ -115,9 +114,9 @@ public class CustomerMenu {
     }
 
     // Case 3
-    public static boolean viewAccounts(Scanner input, Customer custAcc){
+    public static void viewAccounts(Scanner input, Customer custAcc){
         List<BankAccount> accounts = bDao.selectBankAccountsByCustId(custAcc.getId());
-        if(accounts.size() == 0)
+        if(accounts == null || accounts.size() == 0)
             System.out.println("You have no accounts");
         else{
             BankAccount selectedAcc = null;
@@ -126,34 +125,36 @@ public class CustomerMenu {
                 int i = 1;
                 System.out.println("\n==================ACCOUNTS====================");
                 for(BankAccount acc : accounts){
-                    System.out.printf(i + ". Account Number: %s | Account type: %s | Balance: %.2f | Frozen: %s\n", acc.getAccountNumber(), acc.getType(), acc.getBalance(), acc.isFrozen());
+                    System.out.println(i + ". " + acc);
                     accOption.put(i++, acc);
                 }
                 System.out.println(i + ". Exit view");
                 System.out.println("==============================================");
                 System.out.print("Select the account you wish to view or exit: ");
-                if(input.hasNextInt()){
-                    int userInput = input.nextInt();
-                    input.nextLine();
-                    if(userInput == i)
-                        return true;
-                    selectedAcc = accOption.get(userInput);
-                    if(selectedAcc != null)
-                        break;
-                    else
-                        System.out.println("Invalid input");
-                }
-                else{
+
+                if(!input.hasNextInt()){
                     input.nextLine();
                     System.out.println("Invalid input");
+                    continue;
                 }
+
+                int userInput = input.nextInt();
+                input.nextLine();
+                if(userInput == i)
+                    return;
+                selectedAcc = accOption.get(userInput);
+                if(selectedAcc == null){
+                    System.out.println("Invalid input");
+                    continue;
+                }
+                break;
             }
-            return viewTransactionHistory(input, selectedAcc);
+            //only if the user picks a valid input
+            viewTransactionHistory(input, selectedAcc);
         }
-        return false;
     }
 
-    public static boolean viewTransactionHistory(Scanner input, BankAccount selectedAcc){
+    public static void viewTransactionHistory(Scanner input, BankAccount selectedAcc){
         if(selectedAcc != null){
             System.out.print("""
 
@@ -179,13 +180,13 @@ public class CustomerMenu {
                         endDate = LocalDate.parse(endDateStr);
                     } catch (DateTimeParseException e) {
                         System.out.println("Invalid date format");
-                        return false;
+                        return;
                     }
 
                     List<Transaction> transactions = bDao.selectTransactionsByDateRange(selectedAcc.getAccountNumber(), startDate, endDate);
                     if(viewTransactions(transactions)){
                         System.out.println("Filtered transaction history by " + startDateStr + " and " + endDateStr);
-                        return true;
+                        return;
                     }
                 }
                 case "2" ->{ //filter by type
@@ -208,48 +209,46 @@ public class CustomerMenu {
                         transactions = bDao.selectTransactionsByType(selectedAcc.getAccountNumber(), TransactionType.TRANSFER);
                     else{
                         System.out.println("Invalid option");
-                        return false;
+                        return;
                     }
 
                     if(viewTransactions(transactions)){
                         System.out.println("Filtered by transaction type" + typeMap.get(typeOption));
-                        return true;
+                        return;
                     }
                 }
                 case "3" ->{//view all transactions
                     List<Transaction> transactions = bDao.selectTransactionsByAccNum(selectedAcc.getAccountNumber());
                     if(viewTransactions(transactions)){
                         System.out.println("Account's full transaction history is above!");
-                        return true;
+                        return;
                     }
                 }
                 default ->
                     System.out.println("Invalid input");
             }
         }
-        return false;
     }
 
     //HELPER for case 4-7: check if the account the customer selects belongs to the customer's accounts
     public static BankAccount isCustAccount(List<BankAccount> accounts, Scanner input, boolean balanceOp){
-        if(input.hasNextInt()){
-            int accNum = input.nextInt();
-            input.nextLine();
-            BankAccount acc = bDao.selectBankAccountByAccNum(accNum);
-            if(acc == null)
-                System.out.println("Account number does not exist");
-            else if(!accounts.contains(acc))
-                System.out.println("You do not have access to this account");
-            else if(balanceOp && acc.getBalance() != 0)
-                System.out.println("Please withdraw your entire balance before deleting your account");
-            else
-                return acc;
-        }
-        else{
+        if(!input.hasNextInt()){
             input.nextLine();
             System.out.println("Invalid account number");
+            return null;
         }
-        return null;
+
+        int accNum = input.nextInt();
+        input.nextLine();
+        BankAccount acc = bDao.selectBankAccountByAccNum(accNum);
+        if(acc == null)
+            System.out.println("Account number does not exist");
+        else if(!accounts.contains(acc))
+            System.out.println("You do not have access to this account");
+        else if(balanceOp && acc.getBalance() != 0)
+            System.out.println("Please withdraw your entire balance before deleting your account");
+
+        return acc;
     }
 
     ////HELPER for case 4-7: checks if the customer has any accounts and if they do, display it
@@ -261,7 +260,7 @@ public class CustomerMenu {
         }
         System.out.println("\n==================ACCOUNTS====================");
         for(BankAccount acc : accounts)
-            System.out.printf("Account Number: %s | Account type: %s | Balance: %.2f | Frozen: %s\n", acc.getAccountNumber(), acc.getType(), acc.getBalance(), acc.isFrozen());
+            System.out.println(acc);
         System.out.println("==============================================");
         return accounts;
     }
@@ -273,35 +272,37 @@ public class CustomerMenu {
             return false;
         System.out.print("Type the account number you wish to delete: ");
         BankAccount acc = isCustAccount(accounts, input, false);
-        if(acc != null)
+        if(acc != null) 
             return bDao.deleteBankAccountByAccNum(acc.getAccountNumber());
-        else
+        else //specific error message in isCustAccount
             return false;
     }
 
     //Case 5
     public static boolean depositBankAccount(Scanner input, Customer custAcc){
         List<BankAccount> accounts = hasAccounts(custAcc);
-        if(accounts == null)
+        if(accounts == null || accounts.size() == 0)
             return false;
         System.out.print("Type the account number you wish to deposit to: ");
         BankAccount acc = isCustAccount(accounts, input, false); 
-        if(acc != null){
-            System.out.print("Enter the amount you wish to deposit: ");
-            if(input.hasNextDouble()){
-                double amount = input.nextDouble();
-                input.nextLine();
-                if(amount > 0)
-                    return bDao.deposit(acc.getAccountNumber(), amount);
-                else
-                    System.out.println("Your deposit amount can't be 0 or less!");
-            }
-            else{
-                input.nextLine();
-                System.out.println("Invalid amount value");
-            }
+        if(acc == null) //specific error message in isCustAccount
+            return false;
+
+        System.out.print("Enter the amount you wish to deposit: ");
+        if(!input.hasNextDouble()){
+            input.nextLine();
+            System.out.println("Invalid amount value");
+            return false;
         }
-        return false;
+
+        double amount = input.nextDouble();
+        input.nextLine();
+        if(amount > 0)
+            return bDao.deposit(acc.getAccountNumber(), amount);
+        else{
+            System.out.println("Your deposit amount can't be 0 or less!");
+            return false;
+        }
     }
 
     //Case 6
@@ -311,27 +312,29 @@ public class CustomerMenu {
             return false;
         System.out.print("Type the account number you wish to withdraw from: ");
         BankAccount acc = isCustAccount(accounts, input, false); 
-        if(acc != null){
-            if(!acc.isFrozen()){
-                System.out.print("Enter the amount you wish to withdraw: ");
-                if(input.hasNextDouble()){
-                    double amount = input.nextDouble();
-                    input.nextLine();
-                    if(acc.getBalance() >= amount && amount > 0)
-                        return bDao.withdraw(acc.getAccountNumber(), amount);
-                    else{
-                        System.out.println("Your withdrawal amount can't be greater than your account balance and can't be 0 or less!");
-                    }
-                }
-                else{
-                    input.nextLine();
-                    System.out.println("Invalid amount value");
-                }
-            }
-            else
-                System.out.println("Your account is frozen! You can't withdraw from your account while it is frozen.");
+        if(acc == null)
+            return false;
+
+        if(acc.isFrozen()){
+            System.out.println("Your account is frozen! You can't withdraw from your account while it is frozen.");
+            return false;
         }
-        return false;
+
+        System.out.print("Enter the amount you wish to withdraw: ");
+        if(!input.hasNextDouble()){
+            input.nextLine();
+            System.out.println("Invalid amount value");
+            return false;
+        }
+
+        double amount = input.nextDouble();
+        input.nextLine();
+        if(acc.getBalance() >= amount && amount > 0)
+            return bDao.withdraw(acc.getAccountNumber(), amount);
+        else{
+            System.out.println("Your withdrawal amount can't be greater than your account balance and can't be 0 or less!");
+            return false;
+        }
     }
 
     //Case 7
@@ -345,27 +348,29 @@ public class CustomerMenu {
         BankAccount acc1 = isCustAccount(accounts, input, false); 
         System.out.print("Type your destination account number: ");
         BankAccount acc2 = isCustAccount(accounts, input, false);
-        if(acc1 != null && acc2 != null){
-            if(!acc1.isFrozen()){
-                System.out.print("Enter the amount you wish to transfer: ");
-                if(input.hasNextDouble()){
-                    double amount = input.nextDouble();
-                    input.nextLine();
-                    if(acc1.getBalance() >= amount && amount > 0)
-                        return bDao.transferFunds(acc1.getAccountNumber(), acc2.getAccountNumber(), amount);
-                    else{
-                        System.out.println("Your transfer amount can't be greater than your source account balance and can't be 0 or less");
-                    }
-                }
-                else{
-                    input.nextLine();
-                    System.out.println("Invalid amount value");
-                }
-            }
-            else
-                System.out.println("Your source account is frozen! You can't transfer from your account while it is frozen.");
+        if(acc1 == null || acc2 == null)
+            return false;
+
+        if(acc1.isFrozen()){ //if account 1 is frozen then you touch the money in it
+            System.out.println("Your source account is frozen! You can't transfer from your account while it is frozen.");
+            return false;
         }
-        return false;
+
+        System.out.print("Enter the amount you wish to transfer: ");
+        if(!input.hasNextDouble()){
+            input.nextLine();
+            System.out.println("Invalid amount value");
+            return false;
+        }
+
+        double amount = input.nextDouble();
+        input.nextLine();
+        if(acc1.getBalance() >= amount && amount > 0)
+            return bDao.transferFunds(acc1.getAccountNumber(), acc2.getAccountNumber(), amount);
+        else{
+            System.out.println("Your transfer amount can't be greater than your source account balance and can't be 0 or less");
+            return false;
+        }
     }
 
     //Helper for case 8: Displays transaction history
