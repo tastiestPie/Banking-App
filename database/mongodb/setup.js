@@ -11,13 +11,15 @@ if (!databaseName) {
 use(process.env.MONGODB_DATABASE);
 
 db.activityLog.insertOne({
+    _id: 1,
     empId: 1,
     accNum: 2,
-    action: "Transfer",
+    action: "TRANSFER",
     date: new Date()
 });
 
 db.accountNotes.insertOne({
+    _id: 1,
     accNum: 1,
     note: "Employee Assisted Transfer",
     tags: ["customer-request"],

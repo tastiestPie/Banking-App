@@ -1,13 +1,25 @@
 package dao;
 
+import com.mongodb.client.MongoCollection;
+import config.MongoDBConnection;
 import config.PostgreSQLConnection;
 import models.*;
 import java.sql.*;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+
 import models.BankAccount.AccountType;
 import models.Transaction.TransactionType;
+import models.ActivityLog.ActionType;
+import com.mongodb.client.MongoClient;
+import com.mongodb.client.MongoClients;
+import com.mongodb.client.MongoDatabase;
+import org.bson.Document;
+
 
 public class BankingDAOImplementation implements BankingDAO{
 
@@ -296,7 +308,7 @@ public class BankingDAOImplementation implements BankingDAO{
         String sql = "UPDATE bankaccounts SET acctfreeze = ? WHERE custid = ?";
 
         try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, "FROZEN");
+            pstmt.setBoolean(1, true);
             pstmt.setInt(2, id);
             int rowsUpdated = pstmt.executeUpdate();
 
@@ -730,11 +742,12 @@ public class BankingDAOImplementation implements BankingDAO{
 
     @Override
     public List<Transaction> selectTransactionsByType(int accNum, Transaction.TransactionType type) {
-        String sql = "SELECT * FROM transactions WHERE transtype = ? ";
+        String sql = "SELECT * FROM transactions WHERE transtype = ? AND accNum = ?";
         List<Transaction> transactionList = new ArrayList<>();
 
         try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, type.name());
+            pstmt.setInt(2, accNum);
 
             try(ResultSet result = pstmt.executeQuery()) {
                 while (result.next()) {
@@ -758,12 +771,13 @@ public class BankingDAOImplementation implements BankingDAO{
 
     @Override
     public List<Transaction> selectTransactionsByDateRange(int accNum, LocalDate start, LocalDate end) {
-        String sql = "SELECT * FROM transactions WHERE date BETWEEN ? AND ? ";
+        String sql = "SELECT * FROM transactions WHERE accNum = ? AND date BETWEEN ? AND ? ";
         List<Transaction> transactionList = new ArrayList<>();
 
         try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setDate(1, Date.valueOf(start));
-            pstmt.setDate(2, Date.valueOf(end));
+            pstmt.setInt(1, accNum);
+            pstmt.setDate(2, Date.valueOf(start));
+            pstmt.setDate(3, Date.valueOf(end));
 
             try(ResultSet result = pstmt.executeQuery()) {
                 while (result.next()) {
@@ -787,13 +801,38 @@ public class BankingDAOImplementation implements BankingDAO{
 
     @Override
     public AccountNote selectAccountNoteById(int noteId) {
-        return null;
+
+        MongoCollection<Document> notes = MongoDBConnection.getDatabase().getCollection("accountNotes");
+
+        Document filter = new Document("_id", noteId);
+        Document result = notes.find(filter).first();
+
+        if(result == null){
+            return null;
+        }
+
+        int accNum = result.getInteger("accNum");
+        String note = result.getString("note");
+        List<String> tags = result.getList("tags", String.class);
+        int transId = result.getInteger("transid");
+        int author = result.getInteger("author");
+
+        LocalDate date = result.getDate("date").toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        Set<String> tagList = (tags == null) ? new HashSet<>() : new HashSet<>(tags);
+
+        return new AccountNote(noteId, accNum, note, tagList, date, author, transId);
     }
 
     @Override
     public Boolean insertIntoAccountNotes(AccountNote note) {
+
+        MongoCollection<Document> notes = MongoDBConnection.getDatabase().getCollection("accountNotes");
+
+
         return null;
     }
+
+
 
     @Override
     public List<AccountNote> selectAccountNotesByAccNum(int accNum) {
@@ -822,7 +861,23 @@ public class BankingDAOImplementation implements BankingDAO{
 
     @Override
     public ActivityLog selectActivityLogById(int logId) {
-        return null;
+
+        MongoCollection<Document> logs = MongoDBConnection.getDatabase().getCollection("activityLog");
+
+        Document filter = new Document("_id", logId);
+        Document result = logs.find(filter).first();
+
+        if(result == null){
+            return null;
+        }
+
+        int accNum = result.getInteger("accNum");
+        int empId = result.getInteger("empId");
+        ActionType action = ActionType.valueOf(result.getString("action"));
+
+        LocalDate date = result.getDate("date").toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+
+        return new ActivityLog(logId, empId, action, accNum, date);
     }
 
     @Override
