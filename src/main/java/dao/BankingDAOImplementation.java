@@ -470,6 +470,11 @@ public class BankingDAOImplementation implements BankingDAO{
 
     @Override
     public Boolean withdraw(int accNum, double amount) {
+
+        if (amount <= 0) {
+            return false;
+        }
+
         try (Connection conn = PostgreSQLConnection.getConnection()) {
             conn.setAutoCommit(false);
             String update = "UPDATE bankAccounts SET balance = balance - ? WHERE accNum = ? AND balance >= ? RETURNING balance";
@@ -477,7 +482,6 @@ public class BankingDAOImplementation implements BankingDAO{
 
             try(PreparedStatement pstmt = conn.prepareStatement(update)) {
                 //Updating Account
-
                 pstmt.setDouble(1, amount);
                 pstmt.setInt(2, accNum);
                 pstmt.setDouble(3, amount);
@@ -510,17 +514,20 @@ public class BankingDAOImplementation implements BankingDAO{
 
     @Override
     public Boolean deposit(int accNum, double amount) {
+
+        if (amount <= 0) {
+            return false;
+        }
+
         try (Connection conn = PostgreSQLConnection.getConnection()) {
             conn.setAutoCommit(false);
-            String update = "UPDATE bankAccounts SET balance = balance + ? WHERE accNum = ? AND balance >= ? RETURNING balance";
+            String update = "UPDATE bankAccounts SET balance = balance + ? WHERE accNum = ? RETURNING balance";
             double balance;
 
             try(PreparedStatement pstmt = conn.prepareStatement(update)) {
                 //Updating Account
-
                 pstmt.setDouble(1, amount);
                 pstmt.setInt(2, accNum);
-                pstmt.setDouble(3, amount);
 
                 try(ResultSet rs = pstmt.executeQuery()){
                     if(!rs.next()){
@@ -531,7 +538,7 @@ public class BankingDAOImplementation implements BankingDAO{
                 }
 
                 //Then insert transaction record
-                Transaction trans = new Transaction(accNum, TransactionType.WITHDRAWAL, LocalDate.now(), amount, balance);
+                Transaction trans = new Transaction(accNum, TransactionType.DEPOSIT, LocalDate.now(), amount, balance);
                 insertIntoTransactions(trans);
 
                 conn.commit();
@@ -543,14 +550,70 @@ public class BankingDAOImplementation implements BankingDAO{
             }
 
         } catch (SQLException e) {
-            System.out.println("Withdrawal Failed: " + e.getMessage());
+            System.out.println("Deposit Failed: " + e.getMessage());
             return false;
         }
     }
 
     @Override
     public Boolean transferFunds(int fromAccNum, int toAccNum, double amount) {
-        return null;
+
+        if (amount <= 0 || fromAccNum == toAccNum) {
+            return false;
+        }
+
+        try (Connection conn = PostgreSQLConnection.getConnection()) {
+            conn.setAutoCommit(false);
+            String withdrawFrom = "UPDATE bankAccounts SET balance = balance - ? WHERE accNum = ? AND balance >= ? RETURNING balance";
+            String depositTo = "UPDATE bankAccounts SET balance = balance + ? WHERE accNum = ? RETURNING balance";
+            double fromAccBalance;
+            double toAccBalance;
+
+            try(PreparedStatement withdraw = conn.prepareStatement(withdrawFrom); PreparedStatement deposit = conn.prepareStatement(depositTo)) {
+                //Withdrawing
+                withdraw.setDouble(1, amount);
+                withdraw.setInt(2, fromAccNum);
+                withdraw.setDouble(3, amount);
+
+                try(ResultSet rs1 = withdraw.executeQuery()){
+                    if(!rs1.next()){
+                        conn.rollback();
+                        return false;
+                    }
+                    fromAccBalance = rs1.getDouble("balance");
+                }
+
+                //Depositing
+                deposit.setDouble(1, amount);
+                deposit.setInt(2, toAccNum);
+
+                try(ResultSet rs2 = deposit.executeQuery()){
+                    if(!rs2.next()){
+                        conn.rollback();
+                        return false;
+                    }
+                    toAccBalance = rs2.getDouble("balance");
+                }
+
+                //Then insert transaction record
+                Transaction fromTrans = new Transaction(fromAccNum, TransactionType.TRANSFER, LocalDate.now(), amount, fromAccBalance);
+                insertIntoTransactions(fromTrans);
+
+                Transaction toTrans = new Transaction(toAccNum, TransactionType.TRANSFER, LocalDate.now(), amount, toAccBalance);
+                insertIntoTransactions(toTrans);
+
+                conn.commit();
+                return true;
+
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Deposit Failed: " + e.getMessage());
+            return false;
+        }
     }
 
     @Override
