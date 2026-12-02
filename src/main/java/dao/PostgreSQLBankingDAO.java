@@ -6,11 +6,10 @@ import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
+import models.BankAccount.AccountType;
+import models.Transaction.TransactionType;
 
 public class PostgreSQLBankingDAO implements BankingDAO{
-
-    public static enum AccountType {CHECKING, SAVING};
 
     @Override
     public Employee selectEmployeeById(int empId){
@@ -23,12 +22,11 @@ public class PostgreSQLBankingDAO implements BankingDAO{
             ResultSet result = pstmt.executeQuery();
 
             if(result.next()){
-                Integer id = result.getInt("empId");
+                int id = result.getInt("empId");
                 String name = result.getString("empname");
                 String username = result.getString("empUsername");
 
-                Employee employee = new Employee(id, name, username);
-                return employee;
+                return new Employee(id, name, username);
             }
         } catch (SQLException e) {
             System.out.println("Connection Failed: " + e.getMessage());
@@ -48,12 +46,11 @@ public class PostgreSQLBankingDAO implements BankingDAO{
             ResultSet result = pstmt.executeQuery();
 
             if(result.next()){
-                Integer id = result.getInt("empId");
+                int id = result.getInt("empId");
                 String name = result.getString("empname");
                 String emp_username = result.getString("empUsername");
 
-                Employee employee = new Employee(id, name, emp_username);
-                return employee;
+                return new Employee(id, name, emp_username);
             }
         } catch (SQLException e) {
             System.out.println("Connection Failed: " + e.getMessage());
@@ -180,12 +177,11 @@ public class PostgreSQLBankingDAO implements BankingDAO{
             ResultSet result = pstmt.executeQuery();
 
             if(result.next()){
-                Integer custId = result.getInt("custId");
+                int custId = result.getInt("custId");
                 String name = result.getString("custname");
                 String username = result.getString("username");
 
-                Customer customer = new Customer(custId, name, username);
-                return customer;
+                return new Customer(custId, name, username);
             }
         } catch (SQLException e) {
             System.out.println("Connection Failed: " + e.getMessage());
@@ -203,12 +199,11 @@ public class PostgreSQLBankingDAO implements BankingDAO{
             ResultSet result = pstmt.executeQuery();
 
             if(result.next()){
-                Integer id = result.getInt("custId");
+                int id = result.getInt("custId");
                 String name = result.getString("custname");
                 String username = result.getString("username");
 
-                Customer customer = new Customer(id, name, username);
-                return customer;
+                return new Customer(id, name, username);
             }
         } catch (SQLException e) {
             System.out.println("Connection Failed: " + e.getMessage());
@@ -226,7 +221,7 @@ public class PostgreSQLBankingDAO implements BankingDAO{
 
             try(ResultSet result = pstmt.executeQuery()) {
                 while (result.next()) {
-                    Integer id = result.getInt("custId");
+                    int id = result.getInt("custId");
                     String custname = result.getString("custname");
                     String username = result.getString("username");
 
@@ -373,12 +368,12 @@ public class PostgreSQLBankingDAO implements BankingDAO{
             ResultSet result = pstmt.executeQuery();
 
             if(result.next()){
-                Integer id = result.getInt("empId");
-                String name = result.getString("empname");
-                String username = result.getString("empUsername");
+                int acctNum = result.getInt("accnum");
+                int custId = result.getInt("custId");
+                double balance = result.getDouble("balance");
+                AccountType type = AccountType.valueOf(result.getString("accttype"));
 
-                Employee employee = new Employee(id, name, username);
-                return employee;
+                return new BankAccount(acctNum, custId, balance, type);
             }
         } catch (SQLException e) {
             System.out.println("Connection Failed: " + e.getMessage());
@@ -421,9 +416,9 @@ public class PostgreSQLBankingDAO implements BankingDAO{
 
             try(ResultSet result = pstmt.executeQuery()) {
                 while (result.next()) {
-                    Integer accNum = result.getInt("accnum");
-                    Integer custId = result.getInt("custId");
-                    Double balance = result.getDouble("balance");
+                    int accNum = result.getInt("accnum");
+                    int custId = result.getInt("custId");
+                    double balance = result.getDouble("balance");
                     AccountType type = AccountType.valueOf(result.getString("accttype"));
 
                     BankAccount account = new BankAccount(accNum, custId, balance, type);
@@ -465,6 +460,7 @@ public class PostgreSQLBankingDAO implements BankingDAO{
         } catch (SQLException e) {
             System.out.println("Delete Failed: " + e.getMessage());
             return false;
+        }
     }
 
     @Override
@@ -489,36 +485,170 @@ public class PostgreSQLBankingDAO implements BankingDAO{
 
     @Override
     public Boolean freezeAcc(int accNum) {
-        return null;
+        String sql = "UPDATE bankAccounts SET acctfreeze = ? WHERE accNum = ? ";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setBoolean(1, true);
+            pstmt.setInt(2, accNum);
+            int rowsUpdated = pstmt.executeUpdate();
+
+            return rowsUpdated > 0;
+        } catch (SQLException e) {
+            System.out.println("Update Failed: " + e.getMessage());
+            return false;
+        }
     }
 
     @Override
     public Boolean unfreezeAcc(int accNum) {
-        return null;
+        String sql = "UPDATE bankAccounts SET acctfreeze = ? WHERE accNum = ? ";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setBoolean(1, false);
+            pstmt.setInt(2, accNum);
+            int rowsUpdated = pstmt.executeUpdate();
+
+            return rowsUpdated > 0;
+        } catch (SQLException e) {
+            System.out.println("Update Failed: " + e.getMessage());
+            return false;
+        }
     }
 
     @Override
     public Transaction selectTransactionById(int transId) {
+        String sql = "SELECT * FROM transactions WHERE transid = ? ";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, transId);
+
+            ResultSet result = pstmt.executeQuery();
+
+            if(result.next()){
+                int id = result.getInt("transid");
+                int accnum = result.getInt("accnum");
+                TransactionType type = TransactionType.valueOf(result.getString("transtype"));
+                LocalDate date = result.getDate("date").toLocalDate();
+                double amount = result.getDouble("amount");
+                double resbalance = result.getDouble("resbalance");
+
+                return new Transaction(id, accnum, type, date, amount, resbalance);
+            }
+        } catch (SQLException e) {
+            System.out.println("Connection Failed: " + e.getMessage());
+        }
+
         return null;
     }
 
     @Override
     public Boolean insertIntoTransactions(Transaction trans) {
-        return null;
+        String sql = "INSERT INTO transactions (accnum, transtype, date, amount, resbalance) VALUES (?, ?, ?, ?, ?)";
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, trans.getAccountNumber());
+            pstmt.setString(2, trans.getTransactionType().name());
+            LocalDate localDate = trans.getTransactionDate();
+            pstmt.setDate(3, java.sql.Date.valueOf(localDate));
+            pstmt.setDouble(4, trans.getTransactionAmount());
+            pstmt.setDouble(5, trans.getRemainingBalance());
+
+            try {
+                int rowsUpdated = pstmt.executeUpdate();
+                return rowsUpdated > 0;
+            } catch (SQLException e) {
+                System.out.println("Insert Failed: " + e.getMessage());
+                return false;
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Connection Failed: " + e.getMessage());
+            return false;
+        }
     }
 
     @Override
     public List<Transaction> selectTransactionsByAccNum(int accNum) {
+        String sql = "SELECT * FROM transactions WHERE accnum = ? ";
+        List<Transaction> transactionList = new ArrayList<>();
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, accNum);
+
+            try(ResultSet result = pstmt.executeQuery()) {
+                while (result.next()) {
+                    int id = result.getInt("transid");
+                    TransactionType type = TransactionType.valueOf(result.getString("transtype"));
+                    LocalDate date = result.getDate("date").toLocalDate();
+                    double amount = result.getDouble("amount");
+                    double resbalance = result.getDouble("resbalance");
+
+                    Transaction transaction = new Transaction(id, accNum, type, date, amount, resbalance);
+                    transactionList.add(transaction);
+                }
+            }
+            return transactionList;
+        } catch (SQLException e) {
+            System.out.println("Connection Failed: " + e.getMessage());
+        }
+
         return List.of();
     }
 
     @Override
     public List<Transaction> selectTransactionsByType(int accNum, Transaction.TransactionType type) {
+        String sql = "SELECT * FROM transactions WHERE transtype = ? ";
+        List<Transaction> transactionList = new ArrayList<>();
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, type.name());
+
+            try(ResultSet result = pstmt.executeQuery()) {
+                while (result.next()) {
+                    int id = result.getInt("transid");
+                    TransactionType transtype = TransactionType.valueOf(result.getString("transtype"));
+                    LocalDate date = result.getDate("date").toLocalDate();
+                    double amount = result.getDouble("amount");
+                    double resbalance = result.getDouble("resbalance");
+
+                    Transaction transaction = new Transaction(id, accNum, transtype, date, amount, resbalance);
+                    transactionList.add(transaction);
+                }
+            }
+            return transactionList;
+        } catch (SQLException e) {
+            System.out.println("Connection Failed: " + e.getMessage());
+        }
+
         return List.of();
     }
 
     @Override
     public List<Transaction> selectTransactionsByDateRange(int accNum, LocalDate start, LocalDate end) {
+        String sql = "SELECT * FROM transactions WHERE date BETWEEN ? AND ? ";
+        List<Transaction> transactionList = new ArrayList<>();
+
+        try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setDate(1, Date.valueOf(start));
+            pstmt.setDate(2, Date.valueOf(end));
+
+            try(ResultSet result = pstmt.executeQuery()) {
+                while (result.next()) {
+                    int id = result.getInt("transid");
+                    TransactionType type = TransactionType.valueOf(result.getString("transtype"));
+                    LocalDate date = result.getDate("date").toLocalDate();
+                    double amount = result.getDouble("amount");
+                    double resbalance = result.getDouble("resbalance");
+
+                    Transaction transaction = new Transaction(id, accNum, type, date, amount, resbalance);
+                    transactionList.add(transaction);
+                }
+            }
+            return transactionList;
+        } catch (SQLException e) {
+            System.out.println("Connection Failed: " + e.getMessage());
+        }
+
         return List.of();
     }
 
