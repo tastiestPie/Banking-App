@@ -470,12 +470,82 @@ public class BankingDAOImplementation implements BankingDAO{
 
     @Override
     public Boolean withdraw(int accNum, double amount) {
-        return null;
+        try (Connection conn = PostgreSQLConnection.getConnection()) {
+            conn.setAutoCommit(false);
+            String update = "UPDATE bankAccounts SET balance = balance - ? WHERE accNum = ? AND balance >= ? RETURNING balance";
+            double balance;
+
+            try(PreparedStatement pstmt = conn.prepareStatement(update)) {
+                //Updating Account
+
+                pstmt.setDouble(1, amount);
+                pstmt.setInt(2, accNum);
+                pstmt.setDouble(3, amount);
+
+                try(ResultSet rs = pstmt.executeQuery()){
+                    if(!rs.next()){
+                        conn.rollback();
+                        return false;
+                    }
+                    balance = rs.getDouble("balance");
+                }
+
+                //Then insert transaction record
+                Transaction trans = new Transaction(accNum, TransactionType.WITHDRAWAL, LocalDate.now(), amount, balance);
+                insertIntoTransactions(trans);
+
+                conn.commit();
+                return true;
+
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Withdrawal Failed: " + e.getMessage());
+            return false;
+        }
     }
 
     @Override
     public Boolean deposit(int accNum, double amount) {
-        return null;
+        try (Connection conn = PostgreSQLConnection.getConnection()) {
+            conn.setAutoCommit(false);
+            String update = "UPDATE bankAccounts SET balance = balance + ? WHERE accNum = ? AND balance >= ? RETURNING balance";
+            double balance;
+
+            try(PreparedStatement pstmt = conn.prepareStatement(update)) {
+                //Updating Account
+
+                pstmt.setDouble(1, amount);
+                pstmt.setInt(2, accNum);
+                pstmt.setDouble(3, amount);
+
+                try(ResultSet rs = pstmt.executeQuery()){
+                    if(!rs.next()){
+                        conn.rollback();
+                        return false;
+                    }
+                    balance = rs.getDouble("balance");
+                }
+
+                //Then insert transaction record
+                Transaction trans = new Transaction(accNum, TransactionType.WITHDRAWAL, LocalDate.now(), amount, balance);
+                insertIntoTransactions(trans);
+
+                conn.commit();
+                return true;
+
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Withdrawal Failed: " + e.getMessage());
+            return false;
+        }
     }
 
     @Override
