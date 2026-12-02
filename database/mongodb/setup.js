@@ -10,6 +10,15 @@ if (!databaseName) {
 
 use(process.env.MONGODB_DATABASE);
 
+// Drop collections if they already exist
+if (db.getCollectionNames().includes("activityLog")) {
+    db.activityLog.drop();
+}
+
+if (db.getCollectionNames().includes("accountNotes")) {
+    db.accountNotes.drop();
+}
+
 db.activityLog.insertOne({
     _id: 1,
     empId: 1,
