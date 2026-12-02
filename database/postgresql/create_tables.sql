@@ -17,7 +17,7 @@ CREATE TABLE bankAccounts (
       custId INTEGER REFERENCES customers(custId),
       balance NUMERIC(12, 2) NOT NULL,
       acctType VARCHAR(20),
-      acctFreeze BOOLEAN NOT NULL DEFAULT 'ACTIVE'
+      acctFreeze BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE TABLE transactions (
