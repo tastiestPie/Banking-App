@@ -33,11 +33,18 @@ public class BankAccount {
     public int getCustId(){return custId;}
     public boolean isFrozen(){return frozen;}
 
-    public boolean equals(BankAccount otherAcc){
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof BankAccount otherAcc)) {
+            return false;
+        }
         return this.accNum == otherAcc.getAccountNumber();
     }
 
     public String toString(){
-        return String.format("Account Number: %s | Account type: %s | Balance: %.2f | Frozen: %s\n", accNum, type, balance, frozen);
+        return String.format("Account Number: %s | Account type: %s | Balance: %.2f | Frozen: %s", accNum, type, balance, frozen);
     }
 }

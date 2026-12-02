@@ -15,7 +15,6 @@ public class PasswordUtil {
             return Password.check(plainPassword, storedHash).withArgon2();
         }
         catch(com.password4j.BadParametersException e){
-            System.out.println("an error ooccured");
             return false;
         }
     }

@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Scanner;
 
 import dao.BankingDAO;
+import dao.BankingDAOImplementation;
 import dao.TestBankingDao;
 import models.BankAccount;
 import models.Customer;
@@ -15,7 +16,7 @@ import models.Transaction;
 import models.Transaction.TransactionType;
 
 public class CustomerMenu {
-    private static BankingDAO bDao = new TestBankingDao();
+    private static BankingDAO bDao = new BankingDAOImplementation();
     public static void customerMenu(Scanner input, Customer custAcc){
         menuLoop:
         while(true){
@@ -34,8 +35,10 @@ public class CustomerMenu {
             String userInput = input.nextLine().trim();
             switch(userInput){
                 case "1" ->{
-                    if(EmployeeMenu.updateProfile(input, custAcc))
+                    if(EmployeeMenu.updateProfile(input, custAcc)){
+                        custAcc = bDao.selectCustomerById(custAcc.getId());
                         System.out.println("Your profile was successfully updated");
+                    }
                     else
                         System.out.println("We were unable to update your profile");
                 }
@@ -213,7 +216,7 @@ public class CustomerMenu {
                     }
 
                     if(viewTransactions(transactions)){
-                        System.out.println("Filtered by transaction type" + typeMap.get(typeOption));
+                        System.out.println("Filtered by transaction type " + typeMap.get(typeOption));
                         return;
                     }
                 }
@@ -243,19 +246,24 @@ public class CustomerMenu {
         BankAccount acc = bDao.selectBankAccountByAccNum(accNum);
         if(acc == null)
             System.out.println("Account number does not exist");
-        else if(!accounts.contains(acc))
+        else if(!accounts.contains(acc)){
+            System.out.println(accounts);
+            System.out.println(acc);
             System.out.println("You do not have access to this account");
+        }
         else if(balanceOp && acc.getBalance() != 0)
             System.out.println("Please withdraw your entire balance before deleting your account");
+        else
+            return acc;
 
-        return acc;
+        return null;
     }
 
     ////HELPER for case 4-7: checks if the customer has any accounts and if they do, display it
     public static List<BankAccount> hasAccounts(Customer custAcc){
         List<BankAccount> accounts = bDao.selectBankAccountsByCustId(custAcc.getId());
         if(accounts == null || accounts.size() == 0){
-            System.out.println("You have no accounts to withdraw from");
+            System.out.println("You have no accounts");
             return null;
         }
         System.out.println("\n==================ACCOUNTS====================");
@@ -271,7 +279,7 @@ public class CustomerMenu {
         if(accounts == null)
             return false;
         System.out.print("Type the account number you wish to delete: ");
-        BankAccount acc = isCustAccount(accounts, input, false);
+        BankAccount acc = isCustAccount(accounts, input, true);
         if(acc != null) 
             return bDao.deleteBankAccountByAccNum(acc.getAccountNumber());
         else //specific error message in isCustAccount

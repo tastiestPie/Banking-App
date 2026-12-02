@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Scanner;
 
 import dao.BankingDAO;
+import dao.BankingDAOImplementation;
 import dao.TestBankingDao;
 import models.AccountNote;
 import models.ActivityLog;
@@ -17,7 +18,7 @@ import util.InputValidationUtil;
 import util.PasswordUtil;
 
 public class EmployeeMenu {
-    private static BankingDAO bDao = new TestBankingDao();
+    private static BankingDAO bDao = new BankingDAOImplementation();
     private static Employee e = null;
     public static void employeeMenu(Scanner input, Employee empAcc){
         e = empAcc;
@@ -36,8 +37,10 @@ public class EmployeeMenu {
             String userInput = input.nextLine().trim();
             switch(userInput){
                 case "1" ->{
-                    if(updateProfile(input, empAcc))
+                    if(updateProfile(input, empAcc)){
+                        empAcc = bDao.selectEmployeeById(empAcc.getId());
                         System.out.println("Your profile was successfully updated");
+                    }
                     else
                         System.out.println("We were unable to update your profile");
                 }
@@ -158,6 +161,10 @@ public class EmployeeMenu {
             System.out.print("Enter your customer account username: ");
             String cusUsername = input.nextLine();
             Customer custAcc = bDao.selectCustomerByUsername(cusUsername);
+            if(custAcc == null){
+                System.out.println("Customer account not found");
+                return false;
+            }
             List<BankAccount> accounts = bDao.selectBankAccountsByCustId(custAcc.getId());
             if(accounts == null || accounts.size() == 0){
                 System.out.println("We cannot find any accounts for this customer");
