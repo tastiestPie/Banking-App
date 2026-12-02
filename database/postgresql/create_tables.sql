@@ -1,3 +1,8 @@
+DROP TABLE IF EXISTS transactions;
+DROP TABLE IF EXISTS bankAccounts;
+DROP TABLE IF EXISTS employees;
+DROP TABLE IF EXISTS customers;
+
 CREATE TABLE customers (
     custId SERIAL PRIMARY KEY,
     custName VARCHAR(50) NOT NULL,
