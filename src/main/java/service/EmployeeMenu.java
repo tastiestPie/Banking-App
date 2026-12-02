@@ -142,7 +142,7 @@ public class EmployeeMenu {
                     return false;
                 }
                 List<BankAccount> accounts = bDao.selectBankAccountsByCustId(custId);
-                if(accounts == null){
+                if(accounts == null || accounts.size() == 0){
                     System.out.println("We cannot find any accounts for this customer");
                     return false;
                 }
@@ -159,7 +159,7 @@ public class EmployeeMenu {
             String cusUsername = input.nextLine();
             Customer custAcc = bDao.selectCustomerByUsername(cusUsername);
             List<BankAccount> accounts = bDao.selectBankAccountsByCustId(custAcc.getId());
-            if(accounts == null){
+            if(accounts == null || accounts.size() == 0){
                 System.out.println("We cannot find any accounts for this customer");
                 return false;
             }

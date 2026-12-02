@@ -140,8 +140,7 @@ public class ViewCustomerAccount {
             }
         }
 
-            
-        //case where we let employee chooose tags
+        //Letting employee chooose tags
         String allTagsStr = String.join(", ", AccountNote.getAvailableTags());
         System.out.printf("""
             Here are all the available tags you can add to your notes: %s
@@ -154,7 +153,7 @@ public class ViewCustomerAccount {
             t.replace(" ", "-");
         Set<String> tagSet = new HashSet<>(Arrays.asList(tagArr));
 
-        //tag is used to automatically add certain tags such as wire-transfer, freeze, unfreeze, if the employee hasn't already
+        //Automatically adding certain tags such as wire-transfer, freeze, unfreeze, if the employee hasn't already
         if(tag != null && tag.length() != 0)
             tagSet.add(tag);
         AccountNote.addTags(tagSet);
@@ -215,31 +214,32 @@ public class ViewCustomerAccount {
                     Enter the action you want to filter: """, allActionStr);
                 String userActionInput = input.nextLine().trim().toUpperCase();
 
-                if(actionsType.contains(userActionInput)){
-                    List<ActivityLog> logs = bDao.selectActivityLogsByAction(acc.getAccountNumber(), ActionType.valueOf(userActionInput));
-                    if(displayLogs(logs)){
-                        System.out.println("Filtered activity logs by the following action: " + userActionInput);
-                        return;
-                    }
-                    System.out.println("You don't have any logs with this action in this account");
-                }
-                else
+                if(!actionsType.contains(userActionInput)){
                     System.out.println("Your input does not match any activity logs");
+                    return;
+                }
+
+                List<ActivityLog> logs = bDao.selectActivityLogsByAction(acc.getAccountNumber(), ActionType.valueOf(userActionInput));
+                if(displayLogs(logs)){
+                    System.out.println("Filtered activity logs by the following action: " + userActionInput);
+                    return;
+                }
+                System.out.println("You don't have any logs with this action in this account");
             }
             case "3" ->{
                 System.out.print("Enter the employee Id you wish to filter by: ");
                 int empIdInput = InputValidationUtil.validIntInput(input);
-                if(empIdInput != -1){
-                    List<ActivityLog> logs = bDao.selectActivityLogsByEmpId(acc.getAccountNumber(), empIdInput);
-                    if(displayLogs(logs)){
-                        System.out.println("Filtered activity logs by employee Id: " + empIdInput);
-                        return;
-                    }
-                    System.out.println("There are no logs of this employee");
-                }
-                else{
+                if(empIdInput == -1){
                     System.out.println("Invalid employee id");
+                    return;
                 }
+
+                List<ActivityLog> logs = bDao.selectActivityLogsByEmpId(acc.getAccountNumber(), empIdInput);
+                if(displayLogs(logs)){
+                    System.out.println("Filtered activity logs by employee Id: " + empIdInput);
+                    return;
+                }
+                System.out.println("There are no logs of this employee");
             }
             case "4" ->{//view all transactions
                 List<ActivityLog> logs = bDao.SelectActivityLogByAccNum(acc.getAccountNumber());
@@ -310,8 +310,7 @@ public class ViewCustomerAccount {
                         System.out.println("Filtered account notes by " + startDateStr + " and " + endDateStr);
                         return;
                     }
-                    else
-                        System.out.println("You don't have any notes for this time range for this account");
+                    System.out.println("You don't have any notes for this time range for this account");
                 }
                 case "2" ->{ //filter by tags
                     String allTagsStr = String.join(", ", AccountNote.getAvailableTags());
@@ -321,35 +320,32 @@ public class ViewCustomerAccount {
                     String userTagsInput = input.nextLine().trim();
                     String [] filterTags = userTagsInput.split(" ");
 
-                    if(filterTags.length > 0){
-                        List<AccountNote> notes = bDao.selectAccountNotesByTags(acc.getAccountNumber(), filterTags);
-                        if(displayNotes(notes)){
-                            System.out.println("Filtered account notes by the following tags: " + userTagsInput);
-                            return;
-                        }
-                        else
-                            System.out.println("You don't have any notes with these tags in this account");
-                    }
-                    else
+                    if(filterTags.length == 0){
                         System.out.println("You did not enter any tags to filter");
+                        return;
+                    }
+
+                    List<AccountNote> notes = bDao.selectAccountNotesByTags(acc.getAccountNumber(), filterTags);
+                    if(displayNotes(notes)){
+                        System.out.println("Filtered account notes by the following tags: " + userTagsInput);
+                        return;
+                    }
+                    System.out.println("You don't have any notes with these tags in this account");
                 }
                 case "3" ->{
                     System.out.print("Enter the employee Id you wish to filter by: ");
                     int empIdInput = InputValidationUtil.validIntInput(input);
-                    if(empIdInput != -1){
-                        List<AccountNote> notes = bDao.selectAccountNotesByAuthor(acc.getAccountNumber(), empIdInput);
-                        if(displayNotes(notes)){
-                            System.out.println("Filtered account notes by employee Id: " + empIdInput);
-                            return;
-                        }
-                        else{
-                            input.nextLine();
-                            System.out.println("There are no notes written by this employee");
-                        }
-                    }
-                    else
+                    if(empIdInput == 1){
                         System.out.println("Invalid employee id");
+                        return;
+                    }
 
+                    List<AccountNote> notes = bDao.selectAccountNotesByAuthor(acc.getAccountNumber(), empIdInput);
+                    if(displayNotes(notes)){
+                        System.out.println("Filtered account notes by employee Id: " + empIdInput);
+                        return;
+                    }
+                    System.out.println("There are no notes written by this employee");
                 }
                 case "4" ->{//view all transactions
                     List<AccountNote> notes = bDao.selectAccountNotesByAccNum(acc.getAccountNumber());
@@ -357,6 +353,7 @@ public class ViewCustomerAccount {
                         System.out.println("Displayed all notes for this account");
                         return;
                     }
+                    System.out.println("There are no notes for this account");
                 }
                 default ->
                     System.out.println("Invalid input");
