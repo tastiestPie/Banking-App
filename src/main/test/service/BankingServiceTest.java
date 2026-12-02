@@ -48,7 +48,7 @@ class BankingServiceTest {
         when(dao.selectCustomerPwdById(10)).thenReturn(TEST_PASSWORD_HASH);
 
         UserAccountInterface loggedIn =
-                BankingService.login(new Scanner("alice\ntest\n"));
+                BankingService.login(new Scanner("alice\ntest\n"), false);
 
         assertSame(customer, loggedIn);
     }
@@ -56,12 +56,11 @@ class BankingServiceTest {
     @Test
     void loginReturnsEmployeeWithValidCredentials() {
         Employee employee = new Employee(20, "Test Employee", "worker");
-        when(dao.selectCustomerByUsername("worker")).thenReturn(null);
         when(dao.selectEmployeeByUsername("worker")).thenReturn(employee);
         when(dao.selectEmployeePwdById(20)).thenReturn(TEST_PASSWORD_HASH);
 
         UserAccountInterface loggedIn =
-                BankingService.login(new Scanner("worker\ntest\n"));
+                BankingService.login(new Scanner("worker\ntest\n"), true);
 
         assertSame(employee, loggedIn);
     }
@@ -69,9 +68,15 @@ class BankingServiceTest {
     @Test
     void loginFailsWhenUsernameDoesNotExist() {
         when(dao.selectCustomerByUsername("missing")).thenReturn(null);
+
+        assertNull(BankingService.login(new Scanner("missing\n"), false));
+    }
+
+    @Test
+    void loginFailsWhenEmployeeUsernameDoesNotExist() {
         when(dao.selectEmployeeByUsername("missing")).thenReturn(null);
 
-        assertNull(BankingService.login(new Scanner("missing\n")));
+        assertNull(BankingService.login(new Scanner("missing\n"), true));
     }
 
     @Test
@@ -80,7 +85,8 @@ class BankingServiceTest {
         when(dao.selectCustomerByUsername("alice")).thenReturn(customer);
         when(dao.selectCustomerPwdById(10)).thenReturn(TEST_PASSWORD_HASH);
 
-        assertNull(BankingService.login(new Scanner("alice\nwrong-password\n")));
+        assertNull(BankingService.login(
+                new Scanner("alice\nwrong-password\n"), false));
     }
 
     @Test
