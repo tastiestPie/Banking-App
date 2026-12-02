@@ -34,19 +34,19 @@ public class ViewCustomerAccount {
             System.out.print("Select the account you wish or exit view: ");
 
             int userInput = InputValidationUtil.validIntInput(input);
-            if(userInput != -1){
-                BankAccount selectedAcc = accOption.get(userInput);
-                if(selectedAcc != null){
-                    viewAccountDetail(input, selectedAcc, empId);
-                    bDao.insertIntoActivityLogs(new ActivityLog(empId, ActionType.VIEW_CUSTOMER_ACCOUNT, selectedAcc.getAccountNumber(), LocalDate.now()));
-                    return;
-                }
-                else
-                    System.out.println("Invalid account selection");
-            }
-            else{
+            if(userInput == -1){
                 System.out.println("Invalid option");
+                continue;
             }
+            
+            BankAccount selectedAcc = accOption.get(userInput);
+            if(selectedAcc != null){
+                viewAccountDetail(input, selectedAcc, empId);
+                bDao.insertIntoActivityLogs(new ActivityLog(empId, ActionType.VIEW_CUSTOMER_ACCOUNT, selectedAcc.getAccountNumber(), LocalDate.now()));
+                return;
+            }
+            else
+                System.out.println("Invalid account selection");
         }
     }
 
