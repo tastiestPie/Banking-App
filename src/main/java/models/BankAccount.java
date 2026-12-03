@@ -8,12 +8,12 @@ public class BankAccount {
     private AccountType type;
     private boolean frozen;
 
-    public BankAccount(int accNum, int custId, double balance, AccountType type){
+    public BankAccount(int accNum, int custId, double balance, AccountType type, boolean frozen){
         this.accNum = accNum;
         this.custId = custId;
         this.balance = balance;
         this.type = type;
-        this.frozen = false;
+        this.frozen = frozen;
     }
     //used for inserting into db
     public BankAccount(int custId, double balance, AccountType type){

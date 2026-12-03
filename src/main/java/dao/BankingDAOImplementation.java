@@ -1,20 +1,35 @@
 package dao;
 
-import com.mongodb.client.*;
-import config.MongoDBConnection;
-import config.PostgreSQLConnection;
-import models.*;
-import java.sql.*;
+import java.sql.Connection;
 import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
-import models.BankAccount.AccountType;
-import models.Transaction.TransactionType;
-import models.ActivityLog.ActionType;
 import org.bson.Document;
+
+import com.mongodb.client.FindIterable;
+import com.mongodb.client.MongoCollection;
+
+import config.MongoDBConnection;
+import config.PostgreSQLConnection;
+import models.AccountNote;
+import models.ActivityLog;
+import models.ActivityLog.ActionType;
+import models.BankAccount;
+import models.BankAccount.AccountType;
+import models.Customer;
+import models.Employee;
+import models.Transaction;
+import models.Transaction.TransactionType;
 
 
 public class BankingDAOImplementation implements BankingDAO{
@@ -379,9 +394,9 @@ public class BankingDAOImplementation implements BankingDAO{
                 int acctNum = result.getInt("accnum");
                 int custId = result.getInt("custId");
                 double balance = result.getDouble("balance");
-                AccountType type = AccountType.valueOf(result.getString("accttype"));
-
-                return new BankAccount(acctNum, custId, balance, type);
+                AccountType type = AccountType.valueOf(result.getString("accttype").toUpperCase());
+                boolean frozen = result.getBoolean("acctFreeze");
+                return new BankAccount(acctNum, custId, balance, type, frozen);
             }
         } catch (SQLException e) {
             System.out.println("Connection Failed: " + e.getMessage());
@@ -427,9 +442,10 @@ public class BankingDAOImplementation implements BankingDAO{
                     int accNum = result.getInt("accnum");
                     int custId = result.getInt("custId");
                     double balance = result.getDouble("balance");
-                    AccountType type = AccountType.valueOf(result.getString("accttype"));
+                    AccountType type = AccountType.valueOf(result.getString("accttype").toUpperCase());
+                    boolean frozen = result.getBoolean("acctFreeze");
+                    BankAccount account = new BankAccount(accNum, custId, balance, type, frozen);
 
-                    BankAccount account = new BankAccount(accNum, custId, balance, type);
                     accountList.add(account);
                 }
             }
@@ -523,7 +539,7 @@ public class BankingDAOImplementation implements BankingDAO{
 
             } catch (SQLException e) {
                 conn.rollback();
-                throw e;
+                return false;
             }
 
         } catch (SQLException e) {
@@ -566,7 +582,7 @@ public class BankingDAOImplementation implements BankingDAO{
 
             } catch (SQLException e) {
                 conn.rollback();
-                throw e;
+                return false;
             }
 
         } catch (SQLException e) {
@@ -627,7 +643,7 @@ public class BankingDAOImplementation implements BankingDAO{
 
             } catch (SQLException e) {
                 conn.rollback();
-                throw e;
+                return false;
             }
 
         } catch (SQLException e) {
@@ -680,7 +696,7 @@ public class BankingDAOImplementation implements BankingDAO{
             if(result.next()){
                 int id = result.getInt("transid");
                 int accnum = result.getInt("accnum");
-                TransactionType type = TransactionType.valueOf(result.getString("transtype"));
+                TransactionType type = TransactionType.valueOf(result.getString("transtype").toUpperCase());
                 LocalDate date = result.getDate("date").toLocalDate();
                 double amount = result.getDouble("amount");
                 double resbalance = result.getDouble("resbalance");
@@ -731,7 +747,7 @@ public class BankingDAOImplementation implements BankingDAO{
             try(ResultSet result = pstmt.executeQuery()) {
                 while (result.next()) {
                     int id = result.getInt("transid");
-                    TransactionType type = TransactionType.valueOf(result.getString("transtype"));
+                    TransactionType type = TransactionType.valueOf(result.getString("transtype").toUpperCase());
                     LocalDate date = result.getDate("date").toLocalDate();
                     double amount = result.getDouble("amount");
                     double resbalance = result.getDouble("resbalance");
@@ -760,7 +776,7 @@ public class BankingDAOImplementation implements BankingDAO{
             try(ResultSet result = pstmt.executeQuery()) {
                 while (result.next()) {
                     int id = result.getInt("transid");
-                    TransactionType transtype = TransactionType.valueOf(result.getString("transtype"));
+                    TransactionType transtype = TransactionType.valueOf(result.getString("transtype").toUpperCase());
                     LocalDate date = result.getDate("date").toLocalDate();
                     double amount = result.getDouble("amount");
                     double resbalance = result.getDouble("resbalance");
@@ -790,7 +806,7 @@ public class BankingDAOImplementation implements BankingDAO{
             try(ResultSet result = pstmt.executeQuery()) {
                 while (result.next()) {
                     int id = result.getInt("transid");
-                    TransactionType type = TransactionType.valueOf(result.getString("transtype"));
+                    TransactionType type = TransactionType.valueOf(result.getString("transtype").toUpperCase());
                     LocalDate date = result.getDate("date").toLocalDate();
                     double amount = result.getDouble("amount");
                     double resbalance = result.getDouble("resbalance");
@@ -955,7 +971,7 @@ public class BankingDAOImplementation implements BankingDAO{
     public List<AccountNote> selectAccountNotesByDateRange(int accNum, LocalDate start, LocalDate end) {
 
         if (start == null || end == null || start.isAfter(end)) {
-            throw new IllegalArgumentException("Invalid date range");
+            return null;
         }
 
         MongoCollection<Document> notes = MongoDBConnection.getDatabase().getCollection("accountNotes");
@@ -996,7 +1012,7 @@ public class BankingDAOImplementation implements BankingDAO{
 
         int accNum = result.getInteger("accNum");
         int empId = result.getInteger("empId");
-        ActionType action = ActionType.valueOf(result.getString("action"));
+        ActionType action = ActionType.valueOf(result.getString("action").toUpperCase());
 
         LocalDate date = result.getDate("date").toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 
@@ -1008,7 +1024,8 @@ public class BankingDAOImplementation implements BankingDAO{
         MongoCollection<Document> logs = MongoDBConnection.getDatabase().getCollection("activityLog");
 
         try {
-            Document document = new Document("empId", log.getEmpId())
+            Document document = new Document("_id", log.getLogId())
+                .append("empId", log.getEmpId())
                     .append("accNum", log.getAccNum())
                     .append("action", log.getAction().name())
                     .append("date", Date.from(
@@ -1036,7 +1053,7 @@ public class BankingDAOImplementation implements BankingDAO{
         for (Document result : results) {
             int logId = result.getInteger("_id");
             int empId = result.getInteger("empId");
-            ActionType action = ActionType.valueOf(result.getString("action"));
+            ActionType action = ActionType.valueOf(result.getString("action").toUpperCase());
             LocalDate date = result.getDate("date").toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 
             logs.add(new ActivityLog(logId, empId, action, accNum, date));
@@ -1054,7 +1071,7 @@ public class BankingDAOImplementation implements BankingDAO{
 
         for (Document result : results) {
             int logId = result.getInteger("_id");
-            ActionType action = ActionType.valueOf(result.getString("action"));
+            ActionType action = ActionType.valueOf(result.getString("action").toUpperCase());
             LocalDate date = result.getDate("date").toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 
             logs.add(new ActivityLog(logId, empId, action, accNum, date));
@@ -1090,7 +1107,7 @@ public class BankingDAOImplementation implements BankingDAO{
     public List<ActivityLog> selectActivityLogsByDateRange(int accNum, LocalDate start, LocalDate end) {
 
         if (start == null || end == null || start.isAfter(end)) {
-            throw new IllegalArgumentException("Invalid date range");
+            return null;
         }
 
         MongoCollection<Document> notes = MongoDBConnection.getDatabase().getCollection("activityLog");
@@ -1106,7 +1123,7 @@ public class BankingDAOImplementation implements BankingDAO{
         for (Document result : results) {
             int logId = result.getInteger("_id");
             int empId = result.getInteger("empId");
-            ActionType action = ActionType.valueOf(result.getString("action"));
+            ActionType action = ActionType.valueOf(result.getString("action").toUpperCase());
             LocalDate date = result.getDate("date").toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 
             logs.add(new ActivityLog(logId, empId, action, accNum, date));

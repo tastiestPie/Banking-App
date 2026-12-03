@@ -8,6 +8,7 @@ public class ActivityLog {
     private int empId;
     private ActionType action;
     private LocalDate date;
+    private static int generator = 1;
 
     public ActivityLog(int logId, int empId, ActionType action, int accNum, LocalDate date) {
         this.logId = logId;
@@ -19,7 +20,7 @@ public class ActivityLog {
 
     //inserting new activity log
     public ActivityLog(int empId, ActionType action, int accNum, LocalDate date) {
-        this.logId = -1;
+        this.logId = generator++;
         this.empId = empId;
         this.action = action;
         this.date = date;
