@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import dao.BankingDAO;
-import dao.TestBankingDao;
+import dao.BankingDAOImplementation;
 import models.Customer;
 import models.Employee;
 import models.UserAccountInterface;
@@ -38,7 +38,7 @@ class BankingServiceTest {
 
     @AfterEach
     void tearDown() throws ReflectiveOperationException {
-        setDao(new TestBankingDao());
+        setDao(new BankingDAOImplementation());
     }
 
     @Test

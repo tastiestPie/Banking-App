@@ -19,7 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import dao.BankingDAO;
-import dao.TestBankingDao;
+import dao.BankingDAOImplementation;
 import models.AccountNote;
 import models.ActivityLog;
 import models.ActivityLog.ActionType;
@@ -42,8 +42,8 @@ class EmployeeMenuTest {
 
     @AfterEach
     void tearDown() throws ReflectiveOperationException {
-        setDao(new TestBankingDao());
-        setViewDao(new TestBankingDao());
+        setDao(new BankingDAOImplementation());
+        setViewDao(new BankingDAOImplementation());
     }
 
     @Test
@@ -133,9 +133,9 @@ class EmployeeMenuTest {
     void wireTransferRejectsAmountGreaterThanBalance() {
         Employee employee = new Employee(20, "Employee", "employee");
         BankAccount source =
-                new BankAccount(100, 10, 25.0, AccountType.CHECKING);
+                new BankAccount(100, 10, 25.0, AccountType.CHECKING, false);
         BankAccount destination =
-                new BankAccount(200, 11, 0.0, AccountType.CHECKING);
+                new BankAccount(200, 11, 0.0, AccountType.CHECKING, false);
         when(dao.selectBankAccountByAccNum(100)).thenReturn(source);
         when(dao.selectBankAccountByAccNum(200)).thenReturn(destination);
 
@@ -147,9 +147,9 @@ class EmployeeMenuTest {
     void wireTransferReturnsFalseWhenDaoRejectsTransfer() {
         Employee employee = new Employee(20, "Employee", "employee");
         BankAccount source =
-                new BankAccount(100, 10, 100.0, AccountType.CHECKING);
+                new BankAccount(100, 10, 100.0, AccountType.CHECKING, false);
         BankAccount destination =
-                new BankAccount(200, 11, 0.0, AccountType.CHECKING);
+                new BankAccount(200, 11, 0.0, AccountType.CHECKING, false);
         when(dao.selectBankAccountByAccNum(100)).thenReturn(source);
         when(dao.selectBankAccountByAccNum(200)).thenReturn(destination);
         when(dao.transferFunds(100, 200, 50.0)).thenReturn(false);
@@ -217,7 +217,7 @@ class EmployeeMenuTest {
     @Test
     void activityLogQueriesHandleNullResults() {
         BankAccount account =
-                new BankAccount(100, 10, 100.0, AccountType.CHECKING);
+                new BankAccount(100, 10, 100.0, AccountType.CHECKING, false);
         LocalDate start = LocalDate.parse("2025-01-01");
         LocalDate end = LocalDate.parse("2025-01-31");
         when(viewDao.selectActivityLogsByDateRange(100, start, end))
@@ -245,7 +245,7 @@ class EmployeeMenuTest {
     @Test
     void accountNoteQueriesHandleNullResults() {
         BankAccount account =
-                new BankAccount(100, 10, 100.0, AccountType.CHECKING);
+                new BankAccount(100, 10, 100.0, AccountType.CHECKING, false);
         LocalDate start = LocalDate.parse("2025-01-01");
         LocalDate end = LocalDate.parse("2025-01-31");
         when(viewDao.selectAccountNotesByDateRange(100, start, end))
@@ -274,7 +274,7 @@ class EmployeeMenuTest {
     @Test
     void writeNoteReturnsFalseWhenDaoRejectsInsert() {
         BankAccount account =
-                new BankAccount(100, 10, 100.0, AccountType.CHECKING);
+                new BankAccount(100, 10, 100.0, AccountType.CHECKING, false);
         when(viewDao.insertIntoAccountNotes(any(AccountNote.class)))
                 .thenReturn(false);
 
@@ -296,7 +296,7 @@ class EmployeeMenuTest {
     @Test
     void freezeAndUnfreezeHandleDaoRejection() {
         BankAccount account =
-                new BankAccount(100, 10, 100.0, AccountType.CHECKING);
+                new BankAccount(100, 10, 100.0, AccountType.CHECKING, false);
         when(viewDao.freezeAcc(100)).thenReturn(false);
         when(viewDao.unfreezeAcc(100)).thenReturn(false);
 

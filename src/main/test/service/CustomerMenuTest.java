@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -22,7 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import dao.BankingDAO;
-import dao.TestBankingDao;
+import dao.BankingDAOImplementation;
 import models.BankAccount;
 import models.BankAccount.AccountType;
 import models.Customer;
@@ -41,7 +40,7 @@ class CustomerMenuTest {
 
     @AfterEach
     void tearDown() throws ReflectiveOperationException {
-        setDao(new TestBankingDao());
+        setDao(new BankingDAOImplementation());
     }
 
     @Test
@@ -83,7 +82,7 @@ class CustomerMenuTest {
     @Test
     void depositSucceedsWithPositiveAmount() {
         BankAccount account =
-                new BankAccount(100, 10, 25.0, AccountType.CHECKING);
+                new BankAccount(100, 10, 25.0, AccountType.CHECKING, false);
         when(dao.selectBankAccountsByCustId(10)).thenReturn(List.of(account));
         when(dao.selectBankAccountByAccNum(100)).thenReturn(account);
         when(dao.deposit(100, 75.0)).thenReturn(true);
@@ -95,7 +94,7 @@ class CustomerMenuTest {
     @Test
     void depositRejectsZeroAmount() {
         BankAccount account =
-                new BankAccount(100, 10, 25.0, AccountType.CHECKING);
+                new BankAccount(100, 10, 25.0, AccountType.CHECKING, false);
         when(dao.selectBankAccountsByCustId(10)).thenReturn(List.of(account));
         when(dao.selectBankAccountByAccNum(100)).thenReturn(account);
 
@@ -106,7 +105,7 @@ class CustomerMenuTest {
     @Test
     void depositReturnsFalseWhenDaoRejectsDeposit() {
         BankAccount account =
-                new BankAccount(100, 10, 25.0, AccountType.CHECKING);
+                new BankAccount(100, 10, 25.0, AccountType.CHECKING, false);
         when(dao.selectBankAccountsByCustId(10)).thenReturn(List.of(account));
         when(dao.selectBankAccountByAccNum(100)).thenReturn(account);
         when(dao.deposit(100, 75.0)).thenReturn(false);
@@ -118,7 +117,7 @@ class CustomerMenuTest {
     @Test
     void withdrawSucceedsForUnfrozenAccount() {
         BankAccount account =
-                new BankAccount(100, 10, 100.0, AccountType.SAVING);
+                new BankAccount(100, 10, 100.0, AccountType.SAVING, false);
         when(dao.selectBankAccountsByCustId(10)).thenReturn(List.of(account));
         when(dao.selectBankAccountByAccNum(100)).thenReturn(account);
         when(dao.withdraw(100, 40.0)).thenReturn(true);
@@ -130,8 +129,7 @@ class CustomerMenuTest {
     @Test
     void withdrawRejectsFrozenAccount() {
         BankAccount account =
-                new BankAccount(100, 10, 100.0, AccountType.SAVING);
-        account.setFrozen(true);
+                new BankAccount(100, 10, 100.0, AccountType.SAVING, true);
         when(dao.selectBankAccountsByCustId(10)).thenReturn(List.of(account));
         when(dao.selectBankAccountByAccNum(100)).thenReturn(account);
 
@@ -142,7 +140,7 @@ class CustomerMenuTest {
     @Test
     void withdrawReturnsFalseWhenDaoRejectsWithdrawal() {
         BankAccount account =
-                new BankAccount(100, 10, 100.0, AccountType.SAVING);
+                new BankAccount(100, 10, 100.0, AccountType.SAVING, false);
         when(dao.selectBankAccountsByCustId(10)).thenReturn(List.of(account));
         when(dao.selectBankAccountByAccNum(100)).thenReturn(account);
         when(dao.withdraw(100, 40.0)).thenReturn(false);
@@ -154,7 +152,7 @@ class CustomerMenuTest {
     @Test
     void transferRequiresTwoAccounts() {
         BankAccount account =
-                new BankAccount(100, 10, 100.0, AccountType.CHECKING);
+                new BankAccount(100, 10, 100.0, AccountType.CHECKING, false);
         when(dao.selectBankAccountsByCustId(10)).thenReturn(List.of(account));
 
         assertFalse(CustomerMenu.transferBankAccounts(
@@ -164,7 +162,7 @@ class CustomerMenuTest {
     @Test
     void deleteReturnsFalseWhenDaoRejectsDeletion() {
         BankAccount account =
-                new BankAccount(100, 10, 0.0, AccountType.CHECKING);
+                new BankAccount(100, 10, 0.0, AccountType.CHECKING, false);
         when(dao.selectBankAccountsByCustId(10)).thenReturn(List.of(account));
         when(dao.selectBankAccountByAccNum(100)).thenReturn(account);
         when(dao.deleteBankAccountByAccNum(100)).thenReturn(false);
@@ -175,9 +173,9 @@ class CustomerMenuTest {
     @Test
     void transferReturnsFalseWhenDaoRejectsTransfer() {
         BankAccount source =
-                new BankAccount(100, 10, 100.0, AccountType.CHECKING);
+                new BankAccount(100, 10, 100.0, AccountType.CHECKING, false);
         BankAccount destination =
-                new BankAccount(101, 10, 0.0, AccountType.SAVING);
+                new BankAccount(101, 10, 0.0, AccountType.SAVING, false);
         when(dao.selectBankAccountsByCustId(10)).thenReturn(List.of(source, destination));
         when(dao.selectBankAccountByAccNum(100)).thenReturn(source);
         when(dao.selectBankAccountByAccNum(101)).thenReturn(destination);
@@ -215,9 +213,9 @@ class CustomerMenuTest {
     @Test
     void accountOperationsHandleNullAccountLookup() {
         BankAccount first =
-                new BankAccount(100, 10, 100.0, AccountType.CHECKING);
+                new BankAccount(100, 10, 100.0, AccountType.CHECKING, false);
         BankAccount second =
-                new BankAccount(101, 10, 0.0, AccountType.SAVING);
+                new BankAccount(101, 10, 0.0, AccountType.SAVING, false);
         when(dao.selectBankAccountsByCustId(10)).thenReturn(List.of(first, second));
         when(dao.selectBankAccountByAccNum(anyInt())).thenReturn(null);
 
@@ -233,7 +231,7 @@ class CustomerMenuTest {
     @Test
     void transactionHistoryHandlesNullFromEveryDaoQuery() {
         BankAccount account =
-                new BankAccount(100, 10, 25.0, AccountType.CHECKING);
+                new BankAccount(100, 10, 25.0, AccountType.CHECKING, false);
         when(dao.selectTransactionsByDateRange(
                 100, LocalDate.parse("2025-01-01"), LocalDate.parse("2025-01-31")))
                 .thenReturn(null);
