@@ -1,23 +1,19 @@
 package dao;
 
-import com.mongodb.client.MongoCollection;
+import com.mongodb.client.*;
 import config.MongoDBConnection;
 import config.PostgreSQLConnection;
 import models.*;
 import java.sql.*;
+import java.sql.Date;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import models.BankAccount.AccountType;
 import models.Transaction.TransactionType;
 import models.ActivityLog.ActionType;
-import com.mongodb.client.MongoClient;
-import com.mongodb.client.MongoClients;
-import com.mongodb.client.MongoDatabase;
 import org.bson.Document;
 
 
@@ -477,7 +473,19 @@ public class BankingDAOImplementation implements BankingDAO{
 
     @Override
     public List<BankAccount> selectSuspiciousAccounts() {
-        return List.of();
+
+        List<AccountNote> suspiciousAccounts = selectAllAccountNotesByTags(new String[]{"suspicious-activity"});
+        Set<Integer> accountNumbers = suspiciousAccounts.stream().map(AccountNote::getAccNum).collect(Collectors.toSet());
+        List<BankAccount> accounts = new ArrayList<>();
+
+        for (Integer accNum : accountNumbers) {
+            BankAccount account = selectBankAccountByAccNum(accNum);
+
+            if (account != null) {
+                accounts.add(account);
+            }
+        }
+        return accounts;
     }
 
     @Override
@@ -814,7 +822,7 @@ public class BankingDAOImplementation implements BankingDAO{
         int accNum = result.getInteger("accNum");
         String note = result.getString("note");
         List<String> tags = result.getList("tags", String.class);
-        int transId = result.getInteger("transid");
+        int transId = result.getInteger("transId");
         int author = result.getInteger("author");
 
         LocalDate date = result.getDate("date").toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
@@ -828,42 +836,157 @@ public class BankingDAOImplementation implements BankingDAO{
 
         MongoCollection<Document> notes = MongoDBConnection.getDatabase().getCollection("accountNotes");
 
+        try {
 
-        return null;
+            Document document = new Document("_id", note.getNoteId())
+                    .append("accNum", note.getAccNum())
+                    .append("note", note.getNote())
+                    .append("tags", new ArrayList<>(note.getTags()))
+                    .append("transId", note.getTransId())
+                    .append("date", Date.from(
+                            note.getDate()
+                                    .atStartOfDay(ZoneId.systemDefault())
+                                    .toInstant()
+                    ))
+                    .append("author", note.getAuthor());
+
+            notes.insertOne(document);
+
+            return true;
+        } catch (Exception e) {
+            System.out.println("Insert Failed: " + e.getMessage());
+            return false;
+        }
+
     }
-
-
 
     @Override
     public List<AccountNote> selectAccountNotesByAccNum(int accNum) {
-        return List.of();
+
+        MongoCollection<Document> notes = MongoDBConnection.getDatabase().getCollection("accountNotes");
+        Document filter = new Document("accNum", accNum);
+        FindIterable<Document> results = notes.find(filter);
+        List<AccountNote> accountNotes = new ArrayList<>();
+
+        for (Document result : results) {
+            int noteId = result.getInteger("_id");
+            String note = result.getString("note");
+            List<String> tags = result.getList("tags", String.class);
+            int transId = result.getInteger("transId");
+            int author = result.getInteger("author");
+
+            LocalDate date = result.getDate("date").toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+            Set<String> tagList = (tags == null) ? new HashSet<>() : new HashSet<>(tags);
+
+            accountNotes.add(new AccountNote(noteId, accNum, note, tagList, date, author, transId));
+        }
+        return accountNotes;
     }
 
     @Override
     public List<AccountNote> selectAllAccountNotesByTags(String[] tags) {
-        return List.of();
+        MongoCollection<Document> notes = MongoDBConnection.getDatabase().getCollection("accountNotes");
+        Document filter = new Document("tags", new Document("$in", Arrays.asList(tags)));
+        FindIterable<Document> results = notes.find(filter);
+        List<AccountNote> accountNotes = new ArrayList<>();
+
+        for (Document result : results) {
+            int noteId = result.getInteger("_id");
+            int accNum = result.getInteger("accNum");
+            String note = result.getString("note");
+            int author = result.getInteger("author");
+            List<String> tagList = result.getList("tags", String.class);
+            int transId = result.getInteger("transId");
+
+            LocalDate date = result.getDate("date").toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+            Set<String> tagsSet = (tagList == null) ? new HashSet<>() : new HashSet<>(tagList);
+
+            accountNotes.add(new AccountNote(noteId, accNum, note, tagsSet, date, author, transId));
+        }
+        return accountNotes;
     }
 
     @Override
     public List<AccountNote> selectAccountNotesByTags(int accNum, String[] tags) {
-        return List.of();
+        MongoCollection<Document> notes = MongoDBConnection.getDatabase().getCollection("accountNotes");
+        Document filter = new Document("accNum", accNum).append("tags", new Document("$in", Arrays.asList(tags)));
+
+        FindIterable<Document> results = notes.find(filter);
+        List<AccountNote> accountNotes = new ArrayList<>();
+
+        for (Document result : results) {
+            int noteId = result.getInteger("_id");
+            String note = result.getString("note");
+            int author = result.getInteger("author");
+            List<String> tagList = result.getList("tags", String.class);
+            int transId = result.getInteger("transId");
+
+            LocalDate date = result.getDate("date").toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+            Set<String> tagsSet = (tagList == null) ? new HashSet<>() : new HashSet<>(tagList);
+
+            accountNotes.add(new AccountNote(noteId, accNum, note, tagsSet, date, author, transId));
+        }
+        return accountNotes;
     }
 
     @Override
     public List<AccountNote> selectAccountNotesByAuthor(int accNum, int author) {
-        return List.of();
+        MongoCollection<Document> notes = MongoDBConnection.getDatabase().getCollection("accountNotes");
+        Document filter = new Document("accNum", accNum).append("author", author);
+        FindIterable<Document> results = notes.find(filter);
+        List<AccountNote> accountNotes = new ArrayList<>();
+
+        for (Document result : results) {
+            int noteId = result.getInteger("_id");
+            String note = result.getString("note");
+            List<String> tags = result.getList("tags", String.class);
+            int transId = result.getInteger("transId");
+
+            LocalDate date = result.getDate("date").toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+            Set<String> tagList = (tags == null) ? new HashSet<>() : new HashSet<>(tags);
+
+            accountNotes.add(new AccountNote(noteId, accNum, note, tagList, date, author, transId));
+        }
+
+        return accountNotes;
     }
 
     @Override
     public List<AccountNote> selectAccountNotesByDateRange(int accNum, LocalDate start, LocalDate end) {
-        return List.of();
+
+        if (start == null || end == null || start.isAfter(end)) {
+            throw new IllegalArgumentException("Invalid date range");
+        }
+
+        MongoCollection<Document> notes = MongoDBConnection.getDatabase().getCollection("accountNotes");
+
+        java.util.Date startDate = Date.from(start.atStartOfDay(ZoneId.systemDefault()).toInstant());
+        java.util.Date endDate = Date.from(end.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant());
+
+        Document filter = new Document("accNum", accNum).append("date", new Document("$gte", startDate).append("$lt", endDate));
+        FindIterable<Document> results = notes.find(filter);
+        List<AccountNote> accountNotes = new ArrayList<>();
+
+        for (Document result : results) {
+            int noteId = result.getInteger("_id");
+            String note = result.getString("note");
+            int author = result.getInteger("author");
+            List<String> tags = result.getList("tags", String.class);
+            int transId = result.getInteger("transId");
+
+            LocalDate date = result.getDate("date").toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+            Set<String> tagList = (tags == null) ? new HashSet<>() : new HashSet<>(tags);
+
+            accountNotes.add(new AccountNote(noteId, accNum, note, tagList, date, author, transId));
+        }
+
+        return accountNotes;
     }
 
     @Override
     public ActivityLog selectActivityLogById(int logId) {
 
         MongoCollection<Document> logs = MongoDBConnection.getDatabase().getCollection("activityLog");
-
         Document filter = new Document("_id", logId);
         Document result = logs.find(filter).first();
 
@@ -882,27 +1005,114 @@ public class BankingDAOImplementation implements BankingDAO{
 
     @Override
     public Boolean insertIntoActivityLogs(ActivityLog log) {
-        return null;
+        MongoCollection<Document> logs = MongoDBConnection.getDatabase().getCollection("activityLog");
+
+        try {
+            Document document = new Document("empId", log.getEmpId())
+                    .append("accNum", log.getAccNum())
+                    .append("action", log.getAction().name())
+                    .append("date", Date.from(
+                            log.getDate()
+                                    .atStartOfDay(ZoneId.systemDefault())
+                                    .toInstant()
+                    ));
+
+            logs.insertOne(document);
+
+            return true;
+        } catch (Exception e) {
+            System.out.println("Insert Failed: " + e.getMessage());
+            return false;
+        }
     }
 
     @Override
     public List<ActivityLog> SelectActivityLogByAccNum(int accNum) {
-        return List.of();
+        MongoCollection<Document> notes = MongoDBConnection.getDatabase().getCollection("activityLog");
+        Document filter = new Document("accNum", accNum);
+        FindIterable<Document> results = notes.find(filter);
+        List<ActivityLog> logs = new ArrayList<>();
+
+        for (Document result : results) {
+            int logId = result.getInteger("_id");
+            int empId = result.getInteger("empId");
+            ActionType action = ActionType.valueOf(result.getString("action"));
+            LocalDate date = result.getDate("date").toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+
+            logs.add(new ActivityLog(logId, empId, action, accNum, date));
+        }
+
+        return logs;
     }
 
     @Override
     public List<ActivityLog> selectActivityLogsByEmpId(int accNum, int empId) {
-        return List.of();
+        MongoCollection<Document> notes = MongoDBConnection.getDatabase().getCollection("activityLog");
+        Document filter = new Document("accNum", accNum).append("empId", empId);
+        FindIterable<Document> results = notes.find(filter);
+        List<ActivityLog> logs = new ArrayList<>();
+
+        for (Document result : results) {
+            int logId = result.getInteger("_id");
+            ActionType action = ActionType.valueOf(result.getString("action"));
+            LocalDate date = result.getDate("date").toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+
+            logs.add(new ActivityLog(logId, empId, action, accNum, date));
+        }
+
+        return logs;
     }
 
     @Override
     public List<ActivityLog> selectActivityLogsByAction(int accNum, ActivityLog.ActionType action) {
-        return List.of();
+
+        if (action == null) {
+            throw new IllegalArgumentException("Action cannot be null");
+        }
+
+        MongoCollection<Document> notes = MongoDBConnection.getDatabase().getCollection("activityLog");
+        Document filter = new Document("accNum", accNum).append("action", action.name());
+        FindIterable<Document> results = notes.find(filter);
+        List<ActivityLog> logs = new ArrayList<>();
+
+        for (Document result : results) {
+            int logId = result.getInteger("_id");
+            int empId = result.getInteger("empId");
+            LocalDate date = result.getDate("date").toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+
+            logs.add(new ActivityLog(logId, empId, action, accNum, date));
+        }
+
+        return logs;
     }
 
     @Override
     public List<ActivityLog> selectActivityLogsByDateRange(int accNum, LocalDate start, LocalDate end) {
-        return List.of();
+
+        if (start == null || end == null || start.isAfter(end)) {
+            throw new IllegalArgumentException("Invalid date range");
+        }
+
+        MongoCollection<Document> notes = MongoDBConnection.getDatabase().getCollection("activityLog");
+
+        java.util.Date startDate = Date.from(start.atStartOfDay(ZoneId.systemDefault()).toInstant());
+        java.util.Date endDate = Date.from(end.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant());
+
+        Document filter = new Document("accNum", accNum).append("date", new Document("$gte", startDate).append("$lt", endDate));
+
+        FindIterable<Document> results = notes.find(filter);
+        List<ActivityLog> logs = new ArrayList<>();
+
+        for (Document result : results) {
+            int logId = result.getInteger("_id");
+            int empId = result.getInteger("empId");
+            ActionType action = ActionType.valueOf(result.getString("action"));
+            LocalDate date = result.getDate("date").toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+
+            logs.add(new ActivityLog(logId, empId, action, accNum, date));
+        }
+
+        return logs;
     }
 }
 
