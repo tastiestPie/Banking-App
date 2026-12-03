@@ -20,7 +20,7 @@ if (db.getCollectionNames().includes("accountNotes")) {
 }
 
 db.activityLog.insertOne({
-    _id: 1,
+    _id: 0,
     empId: 1,
     accNum: 2,
     action: "TRANSFER",
@@ -28,7 +28,7 @@ db.activityLog.insertOne({
 });
 
 db.accountNotes.insertOne({
-    _id: 1,
+    _id: 0,
     accNum: 1,
     note: "Employee Assisted Transfer",
     tags: ["customer-request"],
