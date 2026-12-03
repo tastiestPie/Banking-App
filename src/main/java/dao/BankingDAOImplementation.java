@@ -368,7 +368,7 @@ public class BankingDAOImplementation implements BankingDAO{
 
     @Override
     public BankAccount selectBankAccountByAccNum(int accNum) {
-        String sql = "SELECT * FROM bankAccounts WHERE accNum = ? ";
+        String sql = "SELECT * FROM bankAccounts WHERE accNum = ? ORDER BY accNum";
 
         try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, accNum);
@@ -416,7 +416,7 @@ public class BankingDAOImplementation implements BankingDAO{
 
     @Override
     public List<BankAccount> selectBankAccountsByCustId(int id) {
-        String sql = "SELECT * FROM bankAccounts WHERE custId = ? ";
+        String sql = "SELECT * FROM bankAccounts WHERE custId = ? ORDER BY accNum";
         List<BankAccount> accountList = new ArrayList<>();
 
         try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -670,7 +670,7 @@ public class BankingDAOImplementation implements BankingDAO{
 
     @Override
     public Transaction selectTransactionById(int transId) {
-        String sql = "SELECT * FROM transactions WHERE transid = ? ";
+        String sql = "SELECT * FROM transactions WHERE transid = ? ORDER BY transId DESC";
 
         try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, transId);
@@ -722,7 +722,7 @@ public class BankingDAOImplementation implements BankingDAO{
 
     @Override
     public List<Transaction> selectTransactionsByAccNum(int accNum) {
-        String sql = "SELECT * FROM transactions WHERE accnum = ? ";
+        String sql = "SELECT * FROM transactions WHERE accnum = ? ORDER BY transId DESC";
         List<Transaction> transactionList = new ArrayList<>();
 
         try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -750,7 +750,7 @@ public class BankingDAOImplementation implements BankingDAO{
 
     @Override
     public List<Transaction> selectTransactionsByType(int accNum, Transaction.TransactionType type) {
-        String sql = "SELECT * FROM transactions WHERE transtype = ? AND accNum = ?";
+        String sql = "SELECT * FROM transactions WHERE transtype = ? AND accNum = ? ORDER BY transId DESC";
         List<Transaction> transactionList = new ArrayList<>();
 
         try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -779,7 +779,7 @@ public class BankingDAOImplementation implements BankingDAO{
 
     @Override
     public List<Transaction> selectTransactionsByDateRange(int accNum, LocalDate start, LocalDate end) {
-        String sql = "SELECT * FROM transactions WHERE accNum = ? AND date BETWEEN ? AND ? ";
+        String sql = "SELECT * FROM transactions WHERE accNum = ? AND date BETWEEN ? AND ? ORDER BY transId DESC ";
         List<Transaction> transactionList = new ArrayList<>();
 
         try (Connection conn = PostgreSQLConnection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
