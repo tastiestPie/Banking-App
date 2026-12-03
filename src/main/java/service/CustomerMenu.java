@@ -9,7 +9,6 @@ import java.util.Scanner;
 
 import dao.BankingDAO;
 import dao.BankingDAOImplementation;
-import dao.TestBankingDao;
 import models.BankAccount;
 import models.Customer;
 import models.Transaction;
@@ -71,9 +70,9 @@ public class CustomerMenu {
                 }
                 case "7" ->{
                     if(transferBankAccounts(input, custAcc))
-                        System.out.println("You successfully transfer funds between your accounts");
+                        System.out.println("You successfully transfer funds");
                     else
-                        System.out.println("We were unable to transfer funds between your accounts");
+                        System.out.println("We were unable to transfer funds");
                 }
                 case "8" -> {
                     System.out.println("Logging out");
@@ -246,11 +245,8 @@ public class CustomerMenu {
         BankAccount acc = bDao.selectBankAccountByAccNum(accNum);
         if(acc == null)
             System.out.println("Account number does not exist");
-        else if(!accounts.contains(acc)){
-            System.out.println(accounts);
-            System.out.println(acc);
+        else if(!accounts.contains(acc))
             System.out.println("You do not have access to this account");
-        }
         else if(balanceOp && acc.getBalance() != 0)
             System.out.println("Please withdraw your entire balance before deleting your account");
         else
@@ -348,15 +344,29 @@ public class CustomerMenu {
     //Case 7
     public static boolean transferBankAccounts(Scanner input, Customer custAcc){
         List<BankAccount> accounts = hasAccounts(custAcc);
-        if(accounts == null || accounts.size() < 2){
+        if(accounts == null || accounts.size() < 1){
             System.out.println("You don't have enough accounts to transfer balance");
             return false;
         }
+        
+        //source account has to be one of the customer's account
         System.out.print("Type the your source account number: ");
         BankAccount acc1 = isCustAccount(accounts, input, false); 
+        if(acc1 == null)
+            return false;
+
+        //destination account can be any account
         System.out.print("Type your destination account number: ");
-        BankAccount acc2 = isCustAccount(accounts, input, false);
-        if(acc1 == null || acc2 == null)
+        BankAccount acc2 = null;
+        int destNum = -1;
+        if(input.hasNextInt()){
+            destNum = input.nextInt();
+            input.nextLine();
+        }
+        else
+            input.nextLine();
+        acc2 = bDao.selectBankAccountByAccNum(destNum);
+        if(acc2 == null)
             return false;
 
         if(acc1.isFrozen()){ //if account 1 is frozen then you touch the money in it

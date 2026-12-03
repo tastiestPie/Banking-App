@@ -2,7 +2,6 @@ package service;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -11,7 +10,7 @@ import java.util.Scanner;
 import java.util.Set;
 
 import dao.BankingDAO;
-import dao.TestBankingDao;
+import dao.BankingDAOImplementation;
 import models.AccountNote;
 import models.ActivityLog;
 import models.ActivityLog.ActionType;
@@ -19,7 +18,7 @@ import models.BankAccount;
 import util.InputValidationUtil;
 
 public class ViewCustomerAccount {
-    private static BankingDAO bDao = new TestBankingDao();
+    private static BankingDAO bDao = new BankingDAOImplementation();
     public static void viewAndSelectAccounts(Scanner input, List<BankAccount> accounts, int empId){
         while(true){
             Map<Integer, BankAccount> accOption = new HashMap<>();
@@ -38,6 +37,8 @@ public class ViewCustomerAccount {
                 System.out.println("Invalid option");
                 continue;
             }
+            else if(userInput == i)
+                return;
             
             BankAccount selectedAcc = accOption.get(userInput);
             if(selectedAcc != null){
@@ -84,13 +85,14 @@ public class ViewCustomerAccount {
                 case "3" ->
                     viewActivityLogs(input, acc);
                 case "4" ->
-                    leaveNoteAndLog(input, acc, empId, null);
+                    leaveNoteAndLog(input, acc, empId, null, -1);
                 case "5" ->{
                     if(bDao.freezeAcc(acc.getAccountNumber())){
                         System.out.println("Account: " + acc.getAccountNumber() + " is successfully frozen");
+                        acc.setFrozen(true);
                         System.out.println("Please write a note explaining the outcome!");
 
-                        ViewCustomerAccount.leaveNoteAndLog(input, acc, empId, "account-frozen");
+                        ViewCustomerAccount.leaveNoteAndLog(input, acc, empId, "account-frozen", -1);
                     }
                     else
                         System.out.println("We were unable to freeze this account");
@@ -98,9 +100,10 @@ public class ViewCustomerAccount {
                 case "6" ->{
                     if(bDao.unfreezeAcc(acc.getAccountNumber())){
                         System.out.println("Account: " + acc.getAccountNumber() + " is successfully unfrozen");
+                        acc.setFrozen(true);
                         System.out.println("Please write a note explaining the outcome!");
 
-                        ViewCustomerAccount.leaveNoteAndLog(input, acc, empId, "account-unfrozen");
+                        ViewCustomerAccount.leaveNoteAndLog(input, acc, empId, "account-unfrozen", -1);
                     }
                     else
                         System.out.println("We were unable to unfreeze this account");
@@ -114,8 +117,8 @@ public class ViewCustomerAccount {
         }
     }
 
-    public static void leaveNoteAndLog(Scanner input, BankAccount acc, int empId, String tag){
-        if(writeNote(input, acc, empId, tag)){
+    public static void leaveNoteAndLog(Scanner input, BankAccount acc, int empId, String tag, int tid){
+        if(writeNote(input, acc, empId, tag, tid)){
             System.out.println("\nYou were able to successfully write a new account note");
             ActivityLog newLog = new ActivityLog(empId, ActionType.CREATE_NOTE, acc.getAccountNumber(), LocalDate.now());
             addActivityLog(input, newLog);
@@ -125,18 +128,19 @@ public class ViewCustomerAccount {
         }
     }
 
-    public static boolean writeNote(Scanner input, BankAccount acc, int empId, String tag){
+    public static boolean writeNote(Scanner input, BankAccount acc, int empId, String tag, int tid){
         System.out.print("Type out your note details: ");
         String notesDetail = input.nextLine().trim();
-        System.out.print("Type out related transaction ID or leave blank: ");
-        int tid = -1;
-        String tIdString = input.nextLine().trim();
-        if(!tIdString.isBlank()){
-            try {
-                tid = Integer.parseInt(tIdString);
-            } catch (NumberFormatException e) {
-                System.out.println("Invalid transaction ID");
-                return false;
+        if(tid == -1){
+            System.out.print("Type out related transaction ID or leave blank: ");
+            String tIdString = input.nextLine().trim();
+            if(!tIdString.isBlank()){
+                try {
+                    tid = Integer.parseInt(tIdString);
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid transaction ID");
+                    return false;
+                }
             }
         }
 
@@ -149,15 +153,21 @@ public class ViewCustomerAccount {
         //Normalizing tags
         String tags = input.nextLine().trim().toLowerCase();
         String [] tagArr = tags.split(",");
-        for(String t : tagArr)
-            t.replace(" ", "-");
-        Set<String> tagSet = new HashSet<>(Arrays.asList(tagArr));
+        Set<String> tagSet = new HashSet<>();
+        for (String rawTag : tagArr) {
+            String normalized = rawTag.trim().replace(" ", "-");
+            if (!normalized.isEmpty()) {
+                tagSet.add(normalized);
+            }
+        }
 
         //Automatically adding certain tags such as wire-transfer, freeze, unfreeze, if the employee hasn't already
         if(tag != null && tag.length() != 0)
             tagSet.add(tag);
+        if(tagSet.size() == 0)
+            tagSet.add("general");
         AccountNote.addTags(tagSet);
-        AccountNote newNote = new AccountNote(-1, acc.getAccountNumber(), notesDetail, tagSet, LocalDate.now(), empId, tid);
+        AccountNote newNote = new AccountNote(acc.getAccountNumber(), notesDetail, tagSet, LocalDate.now(), empId, tid);
 
         //prompting user to retry if we were unable to add notes
         while(!bDao.insertIntoAccountNotes(newNote)){
@@ -247,6 +257,7 @@ public class ViewCustomerAccount {
                     System.out.println("Displayed all logs for this account");
                     return;
                 }
+                System.out.println("There are no logs of this employee");
             }
             default ->
                 System.out.println("Invalid input");

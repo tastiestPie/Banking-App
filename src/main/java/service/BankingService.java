@@ -12,7 +12,6 @@ import models.UserAccountInterface;
 import util.PasswordUtil;
 public class BankingService {
     private static BankingDAO bDao = new BankingDAOImplementation();
-    private static boolean perm = false;
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
         while(true){
@@ -81,7 +80,6 @@ public class BankingService {
             System.out.println("Username does not exist");
             return null;
         }
-        perm = isEmp;
         
         System.out.print("Enter your password: ");
         String password = input.nextLine().trim();

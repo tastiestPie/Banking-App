@@ -279,7 +279,7 @@ class EmployeeMenuTest {
                 .thenReturn(false);
 
         assertFalse(ViewCustomerAccount.writeNote(
-                new Scanner("Details\n\n\nn\n"), account, 20, null));
+                new Scanner("Details\n\n\nn\n"), account, 20, null, -1));
     }
 
     @Test

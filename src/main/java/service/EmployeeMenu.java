@@ -6,13 +6,13 @@ import java.util.Scanner;
 
 import dao.BankingDAO;
 import dao.BankingDAOImplementation;
-import dao.TestBankingDao;
 import models.AccountNote;
 import models.ActivityLog;
 import models.ActivityLog.ActionType;
 import models.BankAccount;
 import models.Customer;
 import models.Employee;
+import models.Transaction;
 import models.UserAccountInterface;
 import util.InputValidationUtil;
 import util.PasswordUtil;
@@ -65,8 +65,10 @@ public class EmployeeMenu {
                     System.out.printf("""
                         Here are all the available tags you can search by: %s
                         Enter all tags you wish to search by separated by space: """, allTagsStr);
+
                     String userTagsInput = input.nextLine().trim();
                     String [] searchTags = userTagsInput.split(" ");
+                    
                     if(searchTags.length > 0){
                         List<AccountNote> notes = bDao.selectAllAccountNotesByTags(searchTags);
                         if(ViewCustomerAccount.displayNotes(notes)){
@@ -210,11 +212,20 @@ public class EmployeeMenu {
         }
 
         if(bDao.transferFunds(sourceAccNum, destinationAccNum, amount)){
+            List<Transaction> srcTrans = bDao.selectTransactionsByAccNum(sourceAccNum);
+            List<Transaction> destTrans = bDao.selectTransactionsByAccNum(destinationAccNum);
+        
+            int srcTid = -1;
+            int destTid = -1;
+            if(srcTrans != null && srcTrans.size() != 0)
+                srcTid = srcTrans.get(0).getTransactionId();
+            if(destTrans != null && destTrans.size() != 0)
+                destTid = destTrans.get(0).getTransactionId();
             //forcing employee to leave a note and add create_note activity log on both accounts
             System.out.println("Please write a notes for the source bank account");
-            ViewCustomerAccount.leaveNoteAndLog(input, b1, e.getId(), "wire-transfer"); 
+            ViewCustomerAccount.leaveNoteAndLog(input, b1, e.getId(), "wire-transfer", srcTid); 
             System.out.println("Please write a note for the destination account");
-            ViewCustomerAccount.leaveNoteAndLog(input, b2, e.getId(), "wire-transfer"); 
+            ViewCustomerAccount.leaveNoteAndLog(input, b2, e.getId(), "wire-transfer", destTid); 
 
             //Creating wire_transfer activity logs
             ActivityLog wireSrcLog = new ActivityLog(e.getId(), ActionType.WIRE_TRANSFER, b1.getAccountNumber(), LocalDate.now());
