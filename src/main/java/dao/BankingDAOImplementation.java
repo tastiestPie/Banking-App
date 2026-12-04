@@ -18,6 +18,7 @@ import org.bson.Document;
 
 import com.mongodb.client.FindIterable;
 import com.mongodb.client.MongoCollection;
+import com.mongodb.client.model.Sorts;
 
 import config.MongoDBConnection;
 import config.PostgreSQLConnection;
@@ -884,7 +885,7 @@ public class BankingDAOImplementation implements BankingDAO{
         FindIterable<Document> results = notes.find(filter);
         List<AccountNote> accountNotes = new ArrayList<>();
 
-        for (Document result : results) {
+        for (Document result : results.sort(Sorts.descending("_id"))) {
             int noteId = result.getInteger("_id");
             String note = result.getString("note");
             List<String> tags = result.getList("tags", String.class);
@@ -906,7 +907,7 @@ public class BankingDAOImplementation implements BankingDAO{
         FindIterable<Document> results = notes.find(filter);
         List<AccountNote> accountNotes = new ArrayList<>();
 
-        for (Document result : results) {
+        for (Document result : results.sort(Sorts.descending("_id"))) {
             int noteId = result.getInteger("_id");
             int accNum = result.getInteger("accNum");
             String note = result.getString("note");
@@ -930,7 +931,7 @@ public class BankingDAOImplementation implements BankingDAO{
         FindIterable<Document> results = notes.find(filter);
         List<AccountNote> accountNotes = new ArrayList<>();
 
-        for (Document result : results) {
+        for (Document result : results.sort(Sorts.descending("_id"))) {
             int noteId = result.getInteger("_id");
             String note = result.getString("note");
             int author = result.getInteger("author");
@@ -952,7 +953,7 @@ public class BankingDAOImplementation implements BankingDAO{
         FindIterable<Document> results = notes.find(filter);
         List<AccountNote> accountNotes = new ArrayList<>();
 
-        for (Document result : results) {
+        for (Document result : results.sort(Sorts.descending("_id"))) {
             int noteId = result.getInteger("_id");
             String note = result.getString("note");
             List<String> tags = result.getList("tags", String.class);
@@ -983,7 +984,7 @@ public class BankingDAOImplementation implements BankingDAO{
         FindIterable<Document> results = notes.find(filter);
         List<AccountNote> accountNotes = new ArrayList<>();
 
-        for (Document result : results) {
+        for (Document result : results.sort(Sorts.descending("_id"))) {
             int noteId = result.getInteger("_id");
             String note = result.getString("note");
             int author = result.getInteger("author");
@@ -1050,7 +1051,7 @@ public class BankingDAOImplementation implements BankingDAO{
         FindIterable<Document> results = notes.find(filter);
         List<ActivityLog> logs = new ArrayList<>();
 
-        for (Document result : results) {
+        for (Document result : results.sort(Sorts.descending("_id"))) {
             int logId = result.getInteger("_id");
             int empId = result.getInteger("empId");
             ActionType action = ActionType.valueOf(result.getString("action").toUpperCase());
@@ -1069,7 +1070,7 @@ public class BankingDAOImplementation implements BankingDAO{
         FindIterable<Document> results = notes.find(filter);
         List<ActivityLog> logs = new ArrayList<>();
 
-        for (Document result : results) {
+        for (Document result : results.sort(Sorts.descending("_id"))) {
             int logId = result.getInteger("_id");
             ActionType action = ActionType.valueOf(result.getString("action").toUpperCase());
             LocalDate date = result.getDate("date").toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
@@ -1092,7 +1093,7 @@ public class BankingDAOImplementation implements BankingDAO{
         FindIterable<Document> results = notes.find(filter);
         List<ActivityLog> logs = new ArrayList<>();
 
-        for (Document result : results) {
+        for (Document result : results.sort(Sorts.descending("_id"))) {
             int logId = result.getInteger("_id");
             int empId = result.getInteger("empId");
             LocalDate date = result.getDate("date").toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
@@ -1120,7 +1121,7 @@ public class BankingDAOImplementation implements BankingDAO{
         FindIterable<Document> results = notes.find(filter);
         List<ActivityLog> logs = new ArrayList<>();
 
-        for (Document result : results) {
+        for (Document result : results.sort(Sorts.descending("_id"))) {
             int logId = result.getInteger("_id");
             int empId = result.getInteger("empId");
             ActionType action = ActionType.valueOf(result.getString("action").toUpperCase());
