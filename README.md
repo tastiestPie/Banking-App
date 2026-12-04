@@ -114,13 +114,16 @@ where ACTIVE accounts are not frozen, FROZEN accounts are frozen, and CLOSED acc
 Our full list of tags are as follows:
 "general", "suspicious-activity", "customer-request", "wire-transfer", "identity-verified",
 "fraud-review", "account-frozen", "account-unfrozen", "large-deposit", "large-withdrawal",
-"customer-contact", "address-change", "complaint", "follow-up-required", "resolved"
+"customer-contact", "complaint", "follow-up-required", "resolved"
 
 ## Handling of Cross-DB References
 To handle cross database references, we kept stored relevant primary keys in each collection.
 In accountNotes, we kept track of accNum and transId. In activityLog, we kept track of empId and accNum.
 In this way, we are able to relate our collections to different tables and be able to query the relevant data 
 from both databases based on a shared key.
+
+## Strategy for Operations that Touch Both Databases
+For operations that update both PostgreSQL and MongoDB simultaneously (such as wire transfers), PostgreSQL changes are committed and will not roll back if the subsequent MongoDB write fails. Instead, the user is prompted to retry the MongoDB operation as many times as needed until it succeeds, or choose to bypass it. Proceeding without the MongoDB write means that the corresponding Account Note or Activity Log will not be recorded.
 
 ## Configuration Process
 This project uses Git to manage version control and Maven to handle the build process and external libraries, such as

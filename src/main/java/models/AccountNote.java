@@ -8,7 +8,7 @@ public class AccountNote {
     private static final Set <String> availableTags = new HashSet<>(List.of(
         "general", "suspicious-activity", "customer-request", "wire-transfer", "identity-verified",
         "fraud-review", "account-frozen", "account-unfrozen", "large-deposit", "large-withdrawal", 
-        "customer-contact", "address-change", "complaint", "follow-up-required", "resolved"
+        "customer-contact", "complaint", "follow-up-required", "resolved"
     ));
     public static int generator = 1;
 
