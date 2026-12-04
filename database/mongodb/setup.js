@@ -23,7 +23,7 @@ db.activityLog.insertOne({
     _id: 0,
     empId: 1,
     accNum: 2,
-    action: "TRANSFER",
+    action: "WIRE_TRANSFER",
     date: new Date()
 });
 
